@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Hospital Lumina — Caso Rosa M.</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&family=Exo+2:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#040d14; --bg2:#071520; --panel:#0b1e2d; --panel2:#0e2538;
+  --border:#1a3a5c; --border2:#0d2a42;
+  --glow:#00c8ff; --glow2:#ff4b6e; --glow3:#39ff14; --glow4:#ffcc00; --glow5:#ff8800;
+  --text:#c8e6f5; --muted:#4a7a99; --muted2:#2a5570;
+  --mono:'Share Tech Mono',monospace; --display:'Exo 2',sans-serif; --body:'Rajdhani',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--body);min-height:100vh;overflow-x:hidden;font-size:16px;line-height:1.5;}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,200,255,0.012) 2px,rgba(0,200,255,0.012) 4px);pointer-events:none;z-index:9999;}
+.screen{display:none;min-height:100vh;flex-direction:column;}
+.screen.active{display:flex;}
+
+/* ═══ COVER/LOADING/CHECKIN/INTRO ═══ */
+#s-cover,#s-loading,#s-checkin,#s-intro{
+  align-items:center;justify-content:center;
+  position:relative;overflow:hidden;padding:24px;text-align:center;
+  background:radial-gradient(ellipse at 30% 20%,rgba(0,200,255,.12),transparent 55%),
+             radial-gradient(ellipse at 80% 80%,rgba(255,75,110,.06),transparent 50%),
+             linear-gradient(180deg,#031019 0%,#071520 100%);
+}
+.grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(0,200,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,200,255,.04) 1px,transparent 1px);background-size:48px 48px;animation:gridDrift 30s linear infinite;pointer-events:none;}
+@keyframes gridDrift{to{background-position:0 48px;}}
+.entry-wrap{position:relative;z-index:2;width:100%;max-width:520px;}
+.entry-badge{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:3px;color:var(--muted);border:1px solid var(--border);padding:5px 14px;margin-bottom:18px;}
+.entry-title{font-family:var(--display);font-weight:900;font-size:clamp(34px,10vw,58px);color:#fff;line-height:1;margin-bottom:8px;text-transform:uppercase;}
+.entry-title .accent{color:var(--glow);}
+.entry-sub{font-size:14px;color:#8ab4cc;line-height:1.7;margin-bottom:22px;}
+
+/* Hospital illustration */
+.hero-hospital{width:min(390px,90vw);height:250px;margin:0 auto 24px;position:relative;filter:drop-shadow(0 0 25px rgba(0,200,255,.18));}
+.sky-glow{position:absolute;inset:0;background:radial-gradient(circle at 50% 15%,rgba(0,200,255,.28),transparent 40%);}
+.hospital-base{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:82%;height:130px;background:linear-gradient(180deg,#10314a,#0b1e2d);border:1px solid #2b5979;box-shadow:inset 0 0 0 1px rgba(0,200,255,.1);}
+.hospital-wing{position:absolute;bottom:18px;width:22%;height:95px;background:linear-gradient(180deg,#0f2a40,#091724);border:1px solid #264d68;}
+.hospital-wing.left{left:2%;}.hospital-wing.right{right:2%;}
+.hospital-tower{position:absolute;left:50%;bottom:105px;transform:translateX(-50%);width:30%;height:110px;background:linear-gradient(180deg,#123854,#0a1d2b);border:1px solid #2e6488;}
+.hospital-cross{position:absolute;left:50%;top:24px;transform:translateX(-50%);width:34px;height:34px;}
+.hospital-cross::before,.hospital-cross::after{content:'';position:absolute;background:var(--glow2);box-shadow:0 0 18px var(--glow2);}
+.hospital-cross::before{width:12px;height:34px;left:11px;top:0;}
+.hospital-cross::after{width:34px;height:12px;left:0;top:11px;}
+.hospital-entrance{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:98px;height:64px;border:1px solid #3c87aa;background:linear-gradient(180deg,rgba(0,200,255,.18),rgba(0,200,255,.05));box-shadow:0 0 18px rgba(0,200,255,.15);}
+.hospital-entrance::before{content:'INGRESO';position:absolute;left:50%;transform:translateX(-50%);top:-16px;font-family:var(--mono);font-size:9px;letter-spacing:2px;color:var(--glow);}
+.window-grid{position:absolute;inset:14px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+.window-grid span,.wing-windows span,.tower-windows span{display:block;background:rgba(0,200,255,.18);border:1px solid rgba(0,200,255,.18);box-shadow:0 0 10px rgba(0,200,255,.12);}
+.wing-windows,.tower-windows{position:absolute;inset:14px;display:grid;gap:6px;}
+.wing-windows{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);}
+.tower-windows{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);top:50px;left:14px;right:14px;bottom:14px;position:absolute;}
+
+.loading-shell,.checkin-shell,.brief-shell{background:rgba(8,24,36,.88);border:1px solid var(--border);padding:18px;text-align:left;box-shadow:0 0 34px rgba(0,200,255,.08);backdrop-filter:blur(8px);}
+.loading-shell{max-width:440px;margin:0 auto;}
+.loading-label{font-family:var(--mono);font-size:10px;letter-spacing:3px;color:var(--muted);margin-bottom:10px;}
+.loading-bar-wrap{height:12px;background:#06111a;border:1px solid var(--border2);overflow:hidden;margin:14px 0 10px;}
+.loading-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--glow),#7df4ff);transition:width .35s ease;}
+.loading-steps{display:grid;gap:8px;margin-top:12px;}
+.loading-step{font-family:var(--mono);font-size:10px;color:var(--muted2);letter-spacing:1px;}
+.loading-step.active,.loading-step.done{color:var(--glow);}
+.checkin-shell{max-width:460px;margin:0 auto;}
+.checkin-label{font-family:var(--mono);font-size:10px;letter-spacing:3px;color:var(--muted);margin-bottom:10px;}
+.scanner-box{background:linear-gradient(180deg,rgba(0,200,255,.12),rgba(0,200,255,.03));border:1px solid rgba(0,200,255,.22);padding:14px;margin:14px 0 18px;}
+.scanner-line{height:2px;width:100%;background:var(--glow);box-shadow:0 0 14px var(--glow);animation:scannerMove 1.8s linear infinite;}
+@keyframes scannerMove{0%{transform:translateY(0)}50%{transform:translateY(38px)}100%{transform:translateY(0)}}
+.frontis-mini{width:100%;height:88px;background:linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.22));border:1px solid rgba(255,255,255,.03);margin-top:10px;position:relative;overflow:hidden;}
+.frontis-mini::before{content:'CONTROL DE INGRESO · RESIDENTES';position:absolute;left:50%;top:12px;transform:translateX(-50%);font-family:var(--mono);font-size:9px;letter-spacing:2px;color:var(--glow);}
+.frontis-mini::after{content:'';position:absolute;left:10%;right:10%;bottom:10px;height:34px;background:linear-gradient(180deg,rgba(0,200,255,.18),rgba(0,200,255,.03));border:1px solid rgba(0,200,255,.18);}
+.resident-input{background:rgba(0,200,255,.04);border:none;border-bottom:2px solid var(--glow);color:#fff;font-family:var(--mono);font-size:18px;padding:10px 16px;width:100%;outline:none;text-align:center;letter-spacing:2px;margin-bottom:16px;}
+.resident-input::placeholder{color:var(--muted);font-size:12px;}
+.brief-shell{max-width:480px;margin:0 auto;}
+.brief-label{font-family:var(--mono);font-size:10px;letter-spacing:3px;color:var(--glow2);margin-bottom:10px;}
+.brief-vitals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 18px;}
+.brief-vital{background:var(--bg);border:1px solid var(--border2);padding:10px;text-align:center;}
+.brief-vital strong{display:block;font-family:var(--mono);font-size:22px;color:var(--glow2);}
+.brief-vital span{font-family:var(--mono);font-size:9px;color:var(--muted);}
+.epic-btn{display:block;width:100%;background:transparent;border:2px solid var(--glow);color:var(--glow);font-family:var(--display);font-size:15px;font-weight:700;letter-spacing:3px;padding:16px;cursor:pointer;transition:all .25s;text-transform:uppercase;}
+.epic-btn:hover,.epic-btn:active{background:var(--glow);color:var(--bg);}
+.epic-btn:disabled{opacity:.3;cursor:not-allowed;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.7}}
+
+/* ═══ HUD ═══ */
+.hud{background:var(--bg2);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:200;flex-wrap:wrap;}
+.hud-title{font-family:var(--mono);font-size:10px;color:var(--glow);letter-spacing:2px;flex:1;min-width:100px;}
+.hud-resident{font-family:var(--mono);font-size:10px;color:var(--muted);white-space:nowrap;}
+.hud-resident span{color:var(--glow4);}
+.hud-phase{font-family:var(--mono);font-size:9px;background:rgba(0,200,255,.1);border:1px solid rgba(0,200,255,.2);color:var(--glow);padding:3px 10px;letter-spacing:1px;}
+/* Stress meter (replaces visible lives) */
+.stress-display{display:flex;align-items:center;gap:6px;}
+.stress-label{font-family:var(--mono);font-size:9px;color:var(--muted);}
+.stress-track{width:60px;height:8px;background:var(--bg);border:1px solid var(--border2);overflow:hidden;}
+.stress-fill{height:100%;width:20%;background:var(--glow3);transition:width .5s ease,background .5s ease;}
+
+/* ═══ PATIENT MONITOR ═══ */
+.patient-monitor{background:var(--panel2);border-bottom:1px solid var(--border2);padding:12px 16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;}
+.vital-card{background:var(--bg);border:1px solid var(--border2);padding:8px 10px;min-width:70px;flex:1;text-align:center;}
+.vital-label{font-family:var(--mono);font-size:8px;color:var(--muted);letter-spacing:1px;margin-bottom:3px;}
+.vital-val{font-family:var(--mono);font-size:17px;font-weight:bold;transition:color .5s,text-shadow .5s;}
+.vital-unit{font-family:var(--mono);font-size:8px;color:var(--muted);}
+.vital-val.danger{color:var(--glow2);text-shadow:0 0 12px var(--glow2);animation:pulse 1s infinite;}
+.vital-val.warning{color:var(--glow5);}
+.vital-val.ok{color:var(--glow3);}
+.vital-val.neutral{color:var(--text);}
+.stability-bar-wrap{width:100%;display:flex;align-items:center;gap:8px;margin-top:6px;}
+.stab-label{font-family:var(--mono);font-size:9px;color:var(--muted);white-space:nowrap;}
+.stab-track{flex:1;height:8px;background:var(--bg);border:1px solid var(--border2);overflow:hidden;}
+.stab-fill{height:100%;transition:width 1s ease,background .8s ease;background:var(--glow3);}
+.stab-pct{font-family:var(--mono);font-size:10px;white-space:nowrap;transition:color .5s;}
+
+/* ═══ TABS ═══ */
+.tab-bar{background:var(--bg2);border-bottom:1px solid var(--border);display:flex;overflow-x:auto;scrollbar-width:none;}
+.tab-bar::-webkit-scrollbar{display:none;}
+.tab-btn{flex-shrink:0;padding:12px 16px;background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:1.5px;cursor:pointer;text-transform:uppercase;transition:all .2s;white-space:nowrap;}
+.tab-btn.active{color:var(--glow);border-bottom-color:var(--glow);}
+.tab-btn .tab-badge{display:inline-block;background:var(--glow2);color:#fff;font-size:8px;padding:1px 5px;margin-left:4px;border-radius:8px;}
+.tab-panel{display:none;flex:1;overflow-y:auto;padding:16px;}
+.tab-panel.active{display:block;}
+
+/* ═══ CARDS ═══ */
+.card{background:var(--panel);border:1px solid var(--border);margin-bottom:12px;overflow:hidden;}
+.card-header{background:rgba(0,200,255,.06);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;gap:8px;}
+.card-header-label{font-family:var(--mono);font-size:9px;color:var(--glow);letter-spacing:2px;text-transform:uppercase;}
+.card-body{padding:14px;}
+.info-block{margin-bottom:14px;}
+.info-label{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:2px;margin-bottom:4px;}
+.info-val{font-size:15px;color:var(--text);line-height:1.5;}
+.info-val .red{color:var(--glow2);font-weight:bold;}
+.data-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.data-cell{background:var(--bg);border:1px solid var(--border2);padding:8px 10px;}
+.dc-label{font-family:var(--mono);font-size:8px;color:var(--muted);margin-bottom:2px;}
+.dc-val{font-family:var(--mono);font-size:14px;font-weight:bold;color:var(--glow4);}
+.dc-val.alert{color:var(--glow2);}
+.divider{border:none;border-top:1px solid var(--border2);margin:12px 0;}
+.sec-title{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:2px;color:var(--glow);text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.sec-title::before{content:'';display:block;width:16px;height:2px;background:var(--glow);}
+.phase-transition{background:var(--panel);border-left:4px solid var(--glow);padding:14px;margin-bottom:14px;font-family:var(--mono);font-size:11px;color:var(--glow);letter-spacing:1px;}
+.ecg-line{display:block;width:100%;overflow:hidden;height:32px;margin:8px 0;}
+svg.ecg path{animation:ecgAnim 2s linear infinite;}
+@keyframes ecgAnim{from{stroke-dashoffset:800}to{stroke-dashoffset:0}}
+
+/* ═══ ALERT SYSTEM ═══ */
+.alert-inbox{display:flex;flex-direction:column;gap:10px;}
+.alert-item{background:var(--panel);border:1px solid var(--border);border-left:4px solid var(--muted2);padding:12px 14px;cursor:pointer;transition:all .2s;position:relative;opacity:0;transform:translateY(8px);animation:alertAppear .4s ease forwards;}
+@keyframes alertAppear{to{opacity:1;transform:none;}}
+.alert-item.unread{border-left-color:var(--glow2);}
+.alert-item.unread.nurse-blink{animation:alertAppear .4s ease forwards,nurseBlink 2s ease 1s 3;}
+@keyframes nurseBlink{0%,100%{border-left-color:var(--glow2)}50%{border-left-color:var(--glow4)}}
+.alert-item:hover,.alert-item:active{border-color:var(--glow);}
+.alert-item.resolved{border-left-color:var(--glow3);opacity:.6;}
+.alert-type{font-family:var(--mono);font-size:8px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:4px;}
+.alert-type.critical{color:var(--glow2);}
+.alert-type.lab{color:var(--glow);}
+.alert-type.nurse{color:var(--glow4);}
+.alert-title{font-family:var(--display);font-weight:700;font-size:14px;color:#fff;}
+.alert-preview{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.alert-badge{position:absolute;top:10px;right:12px;font-family:var(--mono);font-size:8px;padding:2px 8px;font-weight:bold;letter-spacing:1px;}
+.badge-new{background:var(--glow2);color:#fff;}
+.badge-ok{background:var(--glow3);color:var(--bg);}
+.all-done-msg{font-family:var(--mono);font-size:11px;color:var(--glow3);text-align:center;padding:20px;display:none;}
+
+/* ═══ EMERGENT POPUP NOTIFICATION ═══ */
+.alert-popup{
+  position:fixed;top:80px;right:0;z-index:400;max-width:300px;width:90%;
+  background:var(--bg2);border:2px solid var(--glow2);border-right:none;
+  padding:14px 16px;pointer-events:all;
+  transform:translateX(110%);transition:transform .4s cubic-bezier(.32,.72,0,1);
+}
+.alert-popup.show{transform:translateX(0);}
+.alert-popup.nurse{border-color:var(--glow4);}
+.alert-popup.lab{border-color:var(--glow);}
+.alert-popup-type{font-family:var(--mono);font-size:8px;letter-spacing:2px;margin-bottom:4px;}
+.alert-popup.critical .alert-popup-type{color:var(--glow2);}
+.alert-popup.nurse .alert-popup-type{color:var(--glow4);}
+.alert-popup.lab .alert-popup-type{color:var(--glow);}
+.alert-popup-title{font-family:var(--display);font-weight:700;font-size:13px;color:#fff;line-height:1.2;margin-bottom:2px;}
+.alert-popup-sub{font-size:11px;color:var(--muted);line-height:1.4;}
+.alert-popup-go{margin-top:8px;font-family:var(--mono);font-size:10px;color:var(--glow);letter-spacing:1px;cursor:pointer;background:none;border:1px solid rgba(0,200,255,.3);padding:4px 10px;display:inline-block;}
+/* Blinking border for popup */
+@keyframes popupBlink{0%,100%{box-shadow:0 0 0 0 rgba(255,75,110,0)}50%{box-shadow:0 0 18px 4px rgba(255,75,110,.35)}}
+.alert-popup.show.critical{animation:popupBlink 1.5s ease 2;}
+
+/* ═══ MODAL ═══ */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:500;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px);}
+.modal-overlay.open{display:flex;}
+.modal-sheet{background:var(--bg2);border:1px solid var(--border);border-bottom:none;width:100%;max-width:540px;max-height:92vh;overflow-y:auto;border-radius:12px 12px 0 0;animation:sheetUp .35s cubic-bezier(.32,.72,0,1);}
+@keyframes sheetUp{from{transform:translateY(100%)}}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:12px auto 0;}
+.modal-inner{padding:16px 20px 32px;}
+.modal-type{font-family:var(--mono);font-size:9px;letter-spacing:3px;padding:4px 10px;display:inline-block;margin-bottom:12px;}
+.mtype-critical{background:rgba(255,75,110,.15);color:var(--glow2);border:1px solid rgba(255,75,110,.3);}
+.mtype-nurse{background:rgba(255,204,0,.1);color:var(--glow4);border:1px solid rgba(255,204,0,.25);}
+.mtype-lab{background:rgba(0,200,255,.1);color:var(--glow);border:1px solid rgba(0,200,255,.25);}
+.mtype-instakill{background:rgba(255,0,0,.25);color:#ff4040;border:2px solid #ff4040;animation:pulse .7s infinite;}
+.modal-title{font-family:var(--display);font-size:20px;font-weight:900;color:#fff;margin-bottom:8px;line-height:1.2;}
+.modal-narrative{font-size:14px;color:#8ab4cc;line-height:1.7;margin-bottom:16px;padding:12px;background:rgba(0,200,255,.03);border-left:3px solid var(--border);}
+.modal-narrative strong{color:var(--glow);}
+.modal-narrative .red{color:var(--glow2);}
+.modal-narrative .gold{color:var(--glow4);}
+.modal-timer{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--glow4);margin-bottom:12px;}
+.modal-timer-val{font-size:20px;font-weight:bold;transition:color .3s;}
+.modal-timer-val.low{color:var(--glow2)!important;animation:pulse 1s infinite;}
+.data-highlight{background:var(--bg);border:1px solid var(--border);padding:12px;margin-bottom:14px;font-family:var(--mono);font-size:13px;}
+.dh-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--border2);}
+.dh-row:last-child{border-bottom:none;}
+.dh-key{color:var(--muted);font-size:10px;}
+.dh-val{color:var(--glow4);font-weight:bold;}
+.dh-val.red{color:var(--glow2);}
+.question-prompt{font-family:var(--display);font-weight:700;font-size:15px;color:#fff;margin-bottom:14px;line-height:1.4;}
+.options-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.opt-btn{background:var(--panel);border:1px solid var(--border);color:var(--text);font-family:var(--body);font-size:14px;padding:14px 16px;cursor:pointer;text-align:left;transition:all .2s;border-radius:4px;line-height:1.4;display:flex;gap:10px;align-items:flex-start;}
+.opt-btn:hover,.opt-btn:active{border-color:var(--glow);background:rgba(0,200,255,.06);}
+.opt-btn .opt-letter{font-family:var(--mono);font-size:11px;color:var(--muted);min-width:18px;margin-top:2px;}
+.opt-btn.correct{border-color:var(--glow3);background:rgba(57,255,20,.08);color:#fff;}
+.opt-btn.incorrect{border-color:var(--glow2);background:rgba(255,75,110,.08);}
+.opt-btn:disabled{cursor:default;}
+.feedback-box{padding:14px;margin-bottom:14px;border-left:4px solid transparent;display:none;}
+.feedback-box.show{display:block;}
+.feedback-box.correct{border-color:var(--glow3);background:rgba(57,255,20,.07);}
+.feedback-box.incorrect{border-color:var(--glow2);background:rgba(255,75,110,.07);}
+.feedback-title{font-family:var(--display);font-weight:700;font-size:14px;margin-bottom:6px;}
+.feedback-box.correct .feedback-title{color:var(--glow3);}
+.feedback-box.incorrect .feedback-title{color:var(--glow2);}
+.feedback-text{font-size:13px;color:#8ab4cc;line-height:1.6;}
+.feedback-text strong{color:var(--text);}
+.text-area-q{background:rgba(0,200,255,.04);border:1px solid var(--border);color:var(--text);font-family:var(--body);font-size:14px;padding:12px;width:100%;min-height:100px;resize:vertical;outline:none;margin-bottom:10px;line-height:1.5;}
+.text-area-q:focus{border-color:var(--glow);}
+.btn-submit{background:transparent;border:2px solid var(--glow);color:var(--glow);font-family:var(--display);font-size:13px;font-weight:700;letter-spacing:2px;padding:12px 24px;cursor:pointer;text-transform:uppercase;transition:all .25s;width:100%;}
+.btn-submit:hover,.btn-submit:active{background:var(--glow);color:var(--bg);}
+.btn-close-modal{background:transparent;border:1px solid var(--border);color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:2px;padding:10px;cursor:pointer;width:100%;text-transform:uppercase;margin-top:8px;transition:all .2s;}
+.btn-close-modal:hover{border-color:var(--muted);color:var(--text);}
+
+/* ═══ INVESTIGATION ═══ */
+.invest-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.invest-btn{background:var(--panel);border:1px solid var(--border);padding:16px 10px;cursor:pointer;text-align:center;transition:all .25s;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:90px;justify-content:center;}
+.invest-btn:hover,.invest-btn:active{border-color:var(--glow3);}
+.invest-btn.unlocked{border-color:var(--glow3);background:rgba(57,255,20,.05);}
+.invest-btn.locked-inv{opacity:.5;cursor:not-allowed;}
+.invest-icon{font-size:22px;}
+.invest-label{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.invest-btn.unlocked .invest-label{color:var(--glow3);}
+.invest-status{font-size:9px;color:var(--muted2);}
+.invest-btn.unlocked .invest-status{color:var(--glow3);}
+.invest-note{background:rgba(57,255,20,.05);border:1px solid rgba(57,255,20,.2);padding:10px 14px;margin-bottom:10px;font-family:var(--mono);font-size:10px;color:var(--glow3);letter-spacing:1px;}
+
+/* ═══ PANTRY ═══ */
+.pantry-item{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--border);padding:10px 12px;margin-bottom:6px;}
+.pantry-name{flex:1;font-size:13px;}
+.pantry-sodium{font-family:var(--mono);font-size:13px;color:var(--glow2);font-weight:bold;min-width:60px;text-align:right;}
+.pantry-seal{font-size:10px;color:var(--glow2);}
+.salt-calc-box{background:var(--bg);border:1px solid var(--glow2);padding:14px;margin:14px 0;}
+.salt-total{font-family:var(--mono);font-size:28px;color:var(--glow2);font-weight:bold;text-shadow:0 0 16px var(--glow2);}
+.salt-label{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:2px;}
+.salt-vs{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:6px;}
+.salt-vs span{color:var(--glow3);}
+
+/* ═══ HELPS ═══ */
+.help-section{margin-bottom:20px;}
+.help-card{background:var(--panel);border:1px solid var(--border);padding:14px;margin-bottom:8px;display:flex;align-items:flex-start;gap:12px;}
+.help-icon{font-size:24px;flex-shrink:0;}
+.help-name{font-family:var(--display);font-weight:700;font-size:14px;color:var(--glow4);}
+.help-desc{font-size:12px;color:var(--muted);margin-top:2px;}
+.help-uses{font-family:var(--mono);font-size:10px;color:var(--glow2);margin-top:4px;}
+.btn-use-help{background:transparent;border:1px solid var(--glow4);color:var(--glow4);font-family:var(--mono);font-size:10px;letter-spacing:1px;padding:6px 14px;cursor:pointer;margin-top:8px;transition:all .2s;text-transform:uppercase;}
+.btn-use-help:hover{background:rgba(255,204,0,.1);}
+.btn-use-help:disabled{opacity:.3;cursor:not-allowed;}
+
+/* ═══ INFORME ═══ */
+#s-informe{padding:0;background:var(--bg);}
+.informe-header{background:var(--bg2);border-bottom:1px solid var(--border);padding:20px 20px 16px;}
+.inf-badge{font-family:var(--mono);font-size:9px;letter-spacing:3px;color:var(--muted);margin-bottom:6px;}
+.inf-title{font-family:var(--display);font-size:22px;font-weight:900;color:#fff;}
+.inf-sub{font-size:12px;color:var(--muted);margin-top:4px;}
+.informe-body{padding:16px;}
+.inf-section{background:var(--panel);border:1px solid var(--border);margin-bottom:14px;overflow:hidden;}
+.inf-section-head{background:rgba(0,200,255,.07);border-bottom:1px solid var(--border);padding:10px 14px;}
+.inf-sec-num{font-family:var(--mono);font-size:9px;color:var(--glow);letter-spacing:2px;}
+.inf-sec-title{font-family:var(--display);font-weight:700;font-size:15px;color:#fff;margin-top:2px;}
+.inf-sec-body{padding:14px;}
+.inf-question{font-size:13px;color:#8ab4cc;line-height:1.6;margin-bottom:8px;}
+.inf-question strong{color:var(--text);}
+.inf-textarea{background:rgba(0,200,255,.03);border:1px solid var(--border);color:var(--text);font-family:var(--body);font-size:14px;padding:12px;width:100%;min-height:90px;resize:vertical;outline:none;margin-bottom:4px;line-height:1.5;border-radius:0;}
+.inf-textarea:focus{border-color:var(--glow);}
+.inf-hint{font-family:var(--mono);font-size:9px;color:var(--muted2);letter-spacing:1px;margin-bottom:12px;}
+.minuta-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;}
+.minuta-slot{background:var(--bg);border:1px solid var(--border2);padding:8px;}
+.minuta-slot-label{font-family:var(--mono);font-size:8px;color:var(--muted);margin-bottom:4px;}
+.minuta-slot-input{background:none;border:none;color:var(--text);font-family:var(--body);font-size:13px;width:100%;outline:none;padding:0;}
+.btn-submit-informe{display:block;width:100%;background:transparent;border:2px solid var(--glow3);color:var(--glow3);font-family:var(--display);font-size:15px;font-weight:700;letter-spacing:3px;padding:18px;cursor:pointer;text-transform:uppercase;transition:all .3s;margin-top:20px;}
+.btn-submit-informe:hover{background:var(--glow3);color:var(--bg);}
+.informe-btn-fixed{display:none;position:fixed;bottom:0;left:0;right:0;padding:12px 16px;background:linear-gradient(transparent,var(--bg) 50%);z-index:150;}
+
+/* ═══ FINAL ═══ */
+#s-final{align-items:center;justify-content:center;text-align:center;padding:32px 20px;background:radial-gradient(ellipse at 50% 40%,rgba(57,255,20,.1),transparent 60%),var(--bg);}
+.final-icon{font-size:72px;margin-bottom:20px;animation:bounceIn .8s cubic-bezier(.36,.07,.19,.97);}
+@keyframes bounceIn{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.final-title{font-family:var(--display);font-size:32px;font-weight:900;color:var(--glow3);text-shadow:0 0 30px var(--glow3);margin-bottom:4px;}
+.final-sub{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:3px;margin-bottom:28px;}
+.final-message{background:var(--panel);border:1px solid var(--glow3);padding:20px;text-align:left;margin-bottom:28px;box-shadow:0 0 30px rgba(57,255,20,.1);}
+.final-message::before{content:'> MENSAJE DEL DR. VEGA — Hospital Lumina';display:block;font-family:var(--mono);font-size:9px;color:var(--glow3);letter-spacing:2px;margin-bottom:12px;}
+.final-message p{font-family:var(--mono);font-size:12px;color:#c8f5d0;line-height:1.8;}
+.final-stats{display:flex;justify-content:center;gap:28px;margin-bottom:28px;flex-wrap:wrap;}
+.fstat{text-align:center;}
+.fstat-val{font-family:var(--mono);font-size:28px;font-weight:bold;color:var(--glow);display:block;}
+.fstat-label{font-family:var(--mono);font-size:8px;color:var(--muted);letter-spacing:2px;}
+.btn-restart{display:block;max-width:320px;margin:0 auto;background:transparent;border:2px solid var(--glow);color:var(--glow);font-family:var(--display);font-size:15px;font-weight:700;letter-spacing:3px;padding:16px;cursor:pointer;text-transform:uppercase;transition:all .25s;}
+.btn-restart:hover{background:var(--glow);color:var(--bg);}
+
+/* ═══ DEATH ═══ */
+#s-death{align-items:center;justify-content:center;text-align:center;padding:32px 20px;position:relative;background:radial-gradient(ellipse at 50% 40%,rgba(255,75,110,.18),transparent 60%),var(--bg);}
+.death-bg-flash{position:absolute;inset:0;background:rgba(255,0,0,.15);animation:deathFlash 2s ease-out both;pointer-events:none;}
+@keyframes deathFlash{0%{opacity:1}60%{opacity:.4}100%{opacity:0}}
+.death-icon{font-size:80px;margin-bottom:16px;animation:deathAppear 1s ease .3s both;}
+@keyframes deathAppear{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+.death-title{font-family:var(--display);font-size:clamp(28px,8vw,52px);font-weight:900;color:var(--glow2);text-shadow:0 0 40px var(--glow2);margin-bottom:6px;animation:deathAppear 1s ease .6s both;}
+.death-sub{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:3px;margin-bottom:28px;animation:deathAppear 1s ease .9s both;}
+.death-cause{background:var(--panel);border:2px solid var(--glow2);padding:18px;margin-bottom:24px;box-shadow:0 0 40px rgba(255,75,110,.25);animation:deathAppear 1s ease 1.1s both;}
+.death-cause-label{font-family:var(--mono);font-size:9px;color:var(--glow2);letter-spacing:2px;margin-bottom:8px;}
+.death-cause-text{font-size:14px;color:#f0a0a0;line-height:1.7;}
+.death-stats{display:flex;justify-content:center;gap:28px;margin-bottom:24px;animation:deathAppear 1s ease 1.2s both;}
+.death-stat{text-align:center;}
+.death-stat-val{font-family:var(--mono);font-size:32px;color:var(--glow2);font-weight:bold;display:block;}
+.death-stat-label{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:2px;}
+.btn-death-restart{display:block;max-width:320px;margin:0 auto;background:var(--glow2);border:2px solid var(--glow2);color:var(--bg);font-family:var(--display);font-size:15px;font-weight:900;letter-spacing:3px;padding:18px;cursor:pointer;text-transform:uppercase;transition:all .25s;animation:deathAppear 1s ease 1.5s both;}
+.btn-death-restart:hover{background:transparent;color:var(--glow2);}
+
+/* ═══ SURPRISE OVERLAY ═══ */
+.surprise-overlay{display:none;position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.88);align-items:center;justify-content:center;backdrop-filter:blur(6px);}
+.surprise-overlay.show{display:flex;}
+.surprise-banner{background:var(--bg2);border:2px solid var(--glow5);padding:20px 24px;max-width:400px;width:90%;text-align:center;box-shadow:0 0 60px rgba(255,136,0,.4);animation:sheetUp .3s ease;}
+.surprise-icon{font-size:40px;margin-bottom:10px;}
+.surprise-title{font-family:var(--display);font-size:18px;font-weight:900;color:var(--glow5);margin-bottom:6px;}
+.surprise-text{font-size:13px;color:#8ab4cc;line-height:1.6;margin-bottom:14px;}
+.btn-surprise-ok{background:var(--glow5);color:var(--bg);border:none;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:2px;padding:12px 28px;cursor:pointer;text-transform:uppercase;width:100%;}
+
+/* ═══ WRONG FLASH ═══ */
+.wrong-flash{position:fixed;inset:0;background:rgba(255,0,0,.35);z-index:700;pointer-events:none;animation:wrongFlash .7s ease;display:none;}
+@keyframes wrongFlash{0%{opacity:1}100%{opacity:0}}
+
+/* ═══ TOAST ═══ */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--bg2);border:1px solid var(--border);font-family:var(--mono);font-size:12px;color:var(--text);padding:10px 18px;z-index:800;opacity:0;transition:all .3s;white-space:nowrap;pointer-events:none;max-width:90vw;text-align:center;}
+.toast.visible{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ═══ MISC ═══ */
+.tag{display:inline-block;font-family:var(--mono);font-size:9px;padding:2px 8px;letter-spacing:1px;margin:2px;}
+.tag-red{background:rgba(255,75,110,.15);color:var(--glow2);border:1px solid rgba(255,75,110,.3);}
+.tag-teal{background:rgba(0,200,255,.1);color:var(--glow);border:1px solid rgba(0,200,255,.25);}
+.tag-gold{background:rgba(255,204,0,.1);color:var(--glow4);border:1px solid rgba(255,204,0,.25);}
+@media(min-width:480px){.invest-grid{grid-template-columns:repeat(3,1fr)}.data-grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+
+<!-- ─── PORTADA ─── -->
+<div id="s-cover" class="screen active">
+  <div class="grid-bg"></div>
+  <div class="entry-wrap">
+    <div class="entry-badge">🏥 HOSPITAL LUMINA · SIMULADOR CLÍNICO</div>
+    <div class="entry-title">Hospital <span class="accent">Lumina</span></div>
+    <div class="entry-sub">Turno de urgencias activado. Hoy no vienes a responder una guía: vienes a sostener un box de emergencia, leer datos bajo presión y estabilizar un caso real.<br><br><strong style="color:var(--glow2)">⚠ ADVERTENCIA:</strong> Cada error clínico tiene consecuencias. Equivocarte demasiado puede ser fatal para la paciente.</div>
+    <div class="hero-hospital">
+      <div class="sky-glow"></div>
+      <div class="hospital-wing left"><div class="wing-windows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+      <div class="hospital-wing right"><div class="wing-windows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+      <div class="hospital-base"><div class="window-grid"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+      <div class="hospital-tower"><div class="hospital-cross"></div><div class="tower-windows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+      <div class="hospital-entrance"></div>
+    </div>
+    <button class="epic-btn" onclick="beginLuminaSequence()">▶ INICIAR GUARDIA</button>
+  </div>
+</div>
+
+<!-- ─── CARGA ─── -->
+<div id="s-loading" class="screen">
+  <div class="grid-bg"></div>
+  <div class="entry-wrap">
+    <div class="loading-shell">
+      <div class="loading-label">SINCRONIZANDO SISTEMAS CLÍNICOS</div>
+      <div class="entry-title" style="font-size:34px;margin-bottom:4px">Conectando <span class="accent">Lumina</span></div>
+      <div class="entry-sub" id="loading-status">Inicializando red hospitalaria.</div>
+      <div class="loading-bar-wrap"><div class="loading-bar" id="loading-bar"></div></div>
+      <div class="loading-steps" id="loading-steps">
+        <div class="loading-step">[ ] VALIDANDO IDENTIDAD DEL RESIDENTE</div>
+        <div class="loading-step">[ ] CARGANDO HISTORIAL DE URGENCIAS</div>
+        <div class="loading-step">[ ] ENLAZANDO MONITOR VITAL — BOX 3</div>
+        <div class="loading-step">[ ] ACTIVANDO PROTOCOLO DE EMERGENCIA</div>
+        <div class="loading-step">[ ] CASO CRÍTICO DETECTADO — PRIORIDAD 1</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── CHECK-IN ─── -->
+<div id="s-checkin" class="screen">
+  <div class="grid-bg"></div>
+  <div class="entry-wrap">
+    <div class="checkin-shell">
+      <div class="checkin-label">CONTROL DE ACCESO · INGRESO DE RESIDENTES</div>
+      <div class="entry-title" style="font-size:32px;margin-bottom:6px">Puesto de <span class="accent">Control</span></div>
+      <div class="entry-sub">Marca tu ingreso en el terminal del Hospital Lumina.</div>
+      <div class="scanner-box"><div class="scanner-line"></div><div class="frontis-mini"></div></div>
+      <input type="text" class="resident-input" id="residentNameEntry" placeholder="INGRESA TU NOMBRE DE RESIDENTE" maxlength="24" autocomplete="off">
+      <button class="epic-btn" id="btnCheckin" disabled onclick="goToBriefing()">VALIDAR INGRESO</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── BRIEF ─── -->
+<div id="s-intro" class="screen">
+  <div class="grid-bg"></div>
+  <div class="entry-wrap">
+    <div class="brief-shell">
+      <div class="brief-label">🚨 ALERTA CRÍTICA · URGENCIAS BOX 3</div>
+      <div class="entry-title" style="font-size:42px;margin-bottom:4px">Rosa <span class="accent">M.</span></div>
+      <div class="entry-sub">Paciente femenina de 54 años. Crisis hipertensiva de alto riesgo. Cefalea explosiva, náuseas, escotomas.</div>
+      <div class="brief-vitals">
+        <div class="brief-vital"><strong>190/115</strong><span>mmHg · P.A.</span></div>
+        <div class="brief-vital"><strong>95</strong><span>lpm · F.C.</span></div>
+        <div class="brief-vital"><strong>54</strong><span>años · EDAD</span></div>
+      </div>
+      <div class="loading-shell" style="padding:14px;margin-bottom:16px">
+        <div class="loading-label">⚠ REGLAS DE LA GUARDIA</div>
+        <div style="font-size:13px;color:#8ab4cc;line-height:1.8">
+          Cada decisión clínica afecta la estabilidad de Rosa. Los errores tienen consecuencias reales. Algunas preguntas son de alta criticidad — equivocarse en ellas puede ser <strong style="color:var(--glow2)">inmediatamente fatal</strong>.<br><br>
+          📝 El <strong style="color:var(--glow)">Informe de Alta</strong> se habilita solo cuando hayas respondido correctamente todas las preguntas disponibles.<br><br>
+          💾 Tu progreso se guarda automáticamente.
+        </div>
+      </div>
+      <button class="epic-btn" onclick="launchCase()">▶ DESPLEGAR CASO EN URGENCIAS</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── JUEGO ─── -->
+<div id="s-game" class="screen">
+  <div class="hud">
+    <div class="hud-title">🏥 H. LUMINA · URGENCIAS</div>
+    <div class="hud-resident">DR/A. <span id="hud-name">—</span></div>
+    <div class="stress-display">
+      <span class="stress-label">ESTADO:</span>
+      <div class="stress-track"><div class="stress-fill" id="stress-fill" style="width:20%;background:var(--glow3)"></div></div>
+    </div>
+    <div class="hud-phase" id="hud-phase">FASE 1</div>
+  </div>
+  <div class="patient-monitor">
+    <div class="vital-card"><div class="vital-label">P.A. SISTÓLICA</div><div class="vital-val danger" id="v-pa">190</div><div class="vital-unit">mmHg</div></div>
+    <div class="vital-card"><div class="vital-label">F. CARDÍACA</div><div class="vital-val warning" id="v-fc">95</div><div class="vital-unit">lpm</div></div>
+    <div class="vital-card"><div class="vital-label">SODIO</div><div class="vital-val neutral" id="v-na">—</div><div class="vital-unit">mEq/L</div></div>
+    <div class="vital-card"><div class="vital-label">POTASIO</div><div class="vital-val neutral" id="v-k">—</div><div class="vital-unit">mEq/L</div></div>
+    <div class="stability-bar-wrap">
+      <div class="stab-label">ESTABILIDAD</div>
+      <div class="stab-track"><div class="stab-fill" id="stab-fill" style="width:35%;background:#ff4b6e"></div></div>
+      <div class="stab-pct" id="stab-pct" style="color:#ff4b6e">35%</div>
+    </div>
+  </div>
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('expediente',this)">📋 Expediente</button>
+    <button class="tab-btn" onclick="switchTab('alertas',this)">🚨 Alertas <span class="tab-badge" id="alert-badge" style="display:none">0</span></button>
+    <button class="tab-btn" onclick="switchTab('investigar',this)">🔍 Investigar</button>
+    <button class="tab-btn" onclick="switchTab('ayudas',this)">💡 Ayudas</button>
+  </div>
+  <div class="game-body">
+    <div class="tab-panel active" id="tab-expediente">
+      <div class="card">
+        <div class="card-header"><div class="card-header-label">📋 Ficha de Admisión — Rosa M.</div></div>
+        <div class="card-body">
+          <div class="data-grid">
+            <div class="data-cell"><div class="dc-label">PACIENTE</div><div class="dc-val" style="color:var(--text)">Rosa M.</div></div>
+            <div class="data-cell"><div class="dc-label">EDAD</div><div class="dc-val">54 años</div></div>
+            <div class="data-cell"><div class="dc-label">P.A. INGRESO</div><div class="dc-val alert">190/115</div></div>
+            <div class="data-cell"><div class="dc-label">F.C. INGRESO</div><div class="dc-val alert">95 lpm</div></div>
+          </div>
+          <hr class="divider">
+          <div class="info-block">
+            <div class="info-label">MOTIVO DE CONSULTA</div>
+            <div class="info-val">Cefalea intensa bilateral <span class="red">"como si le explotaran las sienes"</span>, náuseas sin vómito y visión con <strong>puntos brillantes intermitentes</strong> (escotomas). Inicio hace ~3 horas.</div>
+          </div>
+          <div class="info-block">
+            <div class="info-label">ESTADO AL INGRESO</div>
+            <div class="info-val">Consciente y orientada, angustiada. Niega antecedentes médicos conocidos. <span class="red">No toma medicamentos.</span></div>
+          </div>
+          <div class="info-block">
+            <div class="info-label">SIGNOS ADICIONALES</div>
+            <div class="info-val">Rubor facial leve · Sudoración discreta · Sin déficit neurológico focal · Sat O₂: 97%</div>
+          </div>
+          <hr class="divider">
+          <svg class="ecg-line" viewBox="0 0 300 32" fill="none">
+            <path d="M0,16 L30,16 L45,4 L50,28 L55,4 L60,16 L80,16 L130,4 L135,28 L140,4 L145,16 L165,16 L210,4 L215,28 L220,4 L225,16 L245,16 L300,16" stroke="#00c8ff" stroke-width="1.5" stroke-dasharray="800" stroke-dashoffset="800" style="animation:ecgAnim 3s linear infinite"/>
+          </svg>
+          <div class="phase-transition" id="phase-notice">🟡 <strong>FASE 1 — EVALUACIÓN INICIAL:</strong> Revisa el expediente y abre las alertas activas. Cada decisión afecta la estabilidad de Rosa.</div>
+          <div class="info-block" id="labs-section" style="display:none">
+            <div class="info-label">RESULTADOS DE LABORATORIO</div>
+            <div class="data-grid" id="labs-grid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="tab-panel" id="tab-alertas">
+      <div class="alert-inbox" id="alert-inbox"></div>
+      <div class="all-done-msg" id="all-done-msg">✅ Todas las alertas han sido respondidas correctamente</div>
+      <div style="height:80px"></div>
+    </div>
+    <div class="tab-panel" id="tab-investigar">
+      <div class="sec-title">Exploración del contexto</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.6">Puedes hacer preguntas a Rosa o acceder a información adicional. Cada área revela datos clave.</p>
+      <div class="invest-grid" id="invest-grid"></div>
+      <div style="height:20px"></div>
+    </div>
+    <div class="tab-panel" id="tab-ayudas">
+      <div class="sec-title">Recursos disponibles</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.6">Tienes 3 ayudas para toda la guardia. Úsalas con criterio.</p>
+      <div class="help-section" id="help-section"></div>
+    </div>
+  </div>
+  <div class="informe-btn-fixed" id="informe-btn-wrap">
+    <button class="btn-submit-informe" onclick="goToInforme()">📝 REDACTAR INFORME DE ALTA</button>
+  </div>
+</div>
+
+<!-- ─── INFORME ─── -->
+<div id="s-informe" class="screen">
+  <div class="informe-header">
+    <div class="inf-badge">🏥 HOSPITAL LUMINA · DOCUMENTO CLÍNICO OFICIAL</div>
+    <div class="inf-title">Informe de Alta Médica</div>
+    <div class="inf-sub">Paciente: Rosa M. · 54 años · Dr/a. <span id="inf-resident">—</span></div>
+  </div>
+  <div class="informe-body">
+    <div class="inf-section">
+      <div class="inf-section-head"><div class="inf-sec-num">SECCIÓN 01</div><div class="inf-sec-title">Diagnóstico Biológico</div></div>
+      <div class="inf-sec-body">
+        <p class="inf-question">Describe con precisión qué le ocurre a Rosa. <strong>¿Cuál es el diagnóstico y qué sistemas están involucrados?</strong></p>
+        <textarea class="inf-textarea" id="inf-1" placeholder="Ej: Rosa presenta una crisis hipertensiva severa..."></textarea>
+        <div class="inf-hint">// INCLUYE: cuadro clínico · sistemas comprometidos · por qué es urgente</div>
+      </div>
+    </div>
+    <div class="inf-section">
+      <div class="inf-section-head"><div class="inf-sec-num">SECCIÓN 02</div><div class="inf-sec-title">Mecanismo: Sodio, Volemia y Presión Arterial</div></div>
+      <div class="inf-sec-body">
+        <p class="inf-question">Explica el <strong>mecanismo biológico completo</strong>: cómo el sodio elevado se convierte en presión alta. Incluye osmolaridad, ADH, volemia, gasto cardíaco, resistencia periférica y eje RAA.</p>
+        <textarea class="inf-textarea" id="inf-2" style="min-height:130px" placeholder="El exceso de sodio aumenta la osmolaridad del plasma..."></textarea>
+        <div class="inf-hint">// CONECTA: Na⁺ → osmolaridad → ADH → volemia → GC → PA · menciona eje RAA</div>
+      </div>
+    </div>
+    <div class="inf-section">
+      <div class="inf-section-head"><div class="inf-sec-num">SECCIÓN 03</div><div class="inf-sec-title">Determinantes Sociales de la Salud</div></div>
+      <div class="inf-sec-body">
+        <p class="inf-question">Identifica <strong>al menos 3 determinantes sociales</strong> que contribuyeron al cuadro de Rosa.</p>
+        <textarea class="inf-textarea" id="inf-3" style="min-height:120px" placeholder="1. Acceso limitado a alimentos frescos..."></textarea>
+        <div class="inf-hint">// MÍNIMO 3 · entorno social · condición laboral · acceso · historia familiar · estrés</div>
+      </div>
+    </div>
+    <div class="inf-section">
+      <div class="inf-section-head"><div class="inf-sec-num">SECCIÓN 04</div><div class="inf-sec-title">Plan de Tratamiento Integral</div></div>
+      <div class="inf-sec-body">
+        <p class="inf-question">Diseña un <strong>plan de tratamiento integral</strong>: farmacológico, cambios de hábitos y apoyo social.</p>
+        <textarea class="inf-textarea" id="inf-4" style="min-height:120px" placeholder="Fase aguda: antihipertensivo..."></textarea>
+        <div class="inf-hint">// INCLUYE: farmacológico · dieta Na⁺↓/K⁺↑ · actividad física · apoyo emocional · seguimiento</div>
+      </div>
+    </div>
+    <div class="inf-section">
+      <div class="inf-section-head"><div class="inf-sec-num">SECCIÓN 05</div><div class="inf-sec-title">Reflexión: Responsabilidad y Justicia en Salud</div></div>
+      <div class="inf-sec-body">
+        <p class="inf-question">¿Es justo culpar a Rosa de su hipertensión? <strong>¿Dónde termina la responsabilidad individual y dónde empieza la del sistema?</strong></p>
+        <textarea class="inf-textarea" id="inf-6" style="min-height:110px" placeholder="Rosa no eligió libremente comer mal..."></textarea>
+        <div class="inf-hint">// No hay respuesta única · argumenta con evidencia del caso</div>
+      </div>
+    </div>
+    <button class="btn-submit-informe" onclick="submitInforme()">✅ ENTREGAR INFORME Y CERRAR CASO</button>
+    <div style="height:40px"></div>
+  </div>
+</div>
+
+<!-- ─── FINAL ─── -->
+<div id="s-final" class="screen">
+  <div class="final-icon">🩺</div>
+  <div class="final-title">CASO CERRADO</div>
+  <div class="final-sub">HOSPITAL LUMINA · OPERACIÓN ROSA M.</div>
+  <div class="final-message"><p>Has completado tu primera guardia crítica en el Hospital Lumina. Rosa está estabilizada. Lo más importante no es que bajaste su presión: es que entendiste por qué estaba tan alta. La biología no ocurre en el vacío. Ocurre en comunas, en oficinas, en familias, en despensas. — Dr. Arturo Vega, Jefe de Urgencias.</p></div>
+  <div class="final-stats">
+    <div class="fstat"><span class="fstat-val" id="fs-stability">—</span><span class="fstat-label">ESTABILIDAD FINAL</span></div>
+    <div class="fstat"><span class="fstat-val" id="fs-alerts">—</span><span class="fstat-label">ALERTAS RESUELTAS</span></div>
+    <div class="fstat"><span class="fstat-val" id="fs-errors">—</span><span class="fstat-label">ERRORES COMETIDOS</span></div>
+  </div>
+  <button class="btn-restart" onclick="restartGame()">↺ NUEVA GUARDIA</button>
+</div>
+
+<!-- ─── MUERTE ─── -->
+<div id="s-death" class="screen">
+  <div class="death-bg-flash"></div>
+  <div style="position:relative;z-index:2;max-width:480px;width:100%">
+    <div class="death-icon">💀</div>
+    <div class="death-title">ROSA HA MUERTO</div>
+    <div class="death-sub">HOSPITAL LUMINA · CASO FALLIDO · CÓDIGO 0</div>
+    <div class="death-cause">
+      <div class="death-cause-label">📋 CAUSA DE DECESO</div>
+      <div class="death-cause-text" id="death-cause-text">Las decisiones clínicas incorrectas desestabilizaron el cuadro de Rosa. La crisis hipertensiva progresó sin control. El equipo no pudo revertir el daño orgánico acumulado.</div>
+    </div>
+    <div class="death-stats">
+      <div class="death-stat"><span class="death-stat-val" id="death-alerts">—</span><span class="death-stat-label">ALERTAS RESUELTAS</span></div>
+      <div class="death-stat"><span class="death-stat-val" id="death-errors">—</span><span class="death-stat-label">ERRORES COMETIDOS</span></div>
+    </div>
+    <button class="btn-death-restart" onclick="restartGame()">↺ REINICIAR GUARDIA</button>
+    <p style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:16px;letter-spacing:1px">Cada error tiene consecuencias. Vuelve a intentarlo.</p>
+  </div>
+</div>
+
+<!-- ─── MODAL ─── -->
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal-sheet" id="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-inner" id="modal-inner"></div>
+  </div>
+</div>
+
+<!-- ─── SURPRISE ─── -->
+<div class="surprise-overlay" id="surprise-overlay">
+  <div class="surprise-banner">
+    <div class="surprise-icon" id="surp-icon">⚠️</div>
+    <div class="surprise-title" id="surp-title">EVENTO INESPERADO</div>
+    <div class="surprise-text" id="surp-text">—</div>
+    <button class="btn-surprise-ok" onclick="closeSurprise()">ENTENDIDO — ACTUAR</button>
+  </div>
+</div>
+
+<!-- ─── EMERGENT POPUP ─── -->
+<div class="alert-popup" id="alert-popup">
+  <div class="alert-popup-type" id="popup-type">ENFERMERÍA</div>
+  <div class="alert-popup-title" id="popup-title">—</div>
+  <div class="alert-popup-sub" id="popup-sub">—</div>
+  <button class="alert-popup-go" id="popup-go" onclick="goToAlerts()">VER ALERTAS →</button>
+</div>
+
+<!-- ─── WRONG FLASH ─── -->
+<div class="wrong-flash" id="wrong-flash"></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════
+//  STATE + AUTOSAVE
+// ════════════════════════════════════════
+const SAVE_KEY = 'lumina_save_v4';
+
+const S = {
+  name:'', stability:35, pa:190, fc:95, na:null, k:null,
+  phase:1, alertsResolved:0, totalCorrect:0, errors:0,
+  investUnlocked:[], helpUses:{adjunto:1,pista:2,examen:1},
+  surpriseFired:{}, phasesUnlocked:{1:false,2:false,3:false,4:false},
+  canGoInforme:false, startTime:null, optionOrder:{},
+  resolvedIds:[], stressLevel:0,
+};
+
+function saveGame() {
+  try {
+    const data = {
+      name:S.name, stability:S.stability, pa:S.pa, fc:S.fc, na:S.na, k:S.k,
+      phase:S.phase, alertsResolved:S.alertsResolved, totalCorrect:S.totalCorrect, errors:S.errors,
+      investUnlocked:[...S.investUnlocked], helpUses:{...S.helpUses},
+      surpriseFired:{...S.surpriseFired}, phasesUnlocked:{...S.phasesUnlocked},
+      canGoInforme:S.canGoInforme, optionOrder:{...S.optionOrder},
+      resolvedIds:[...S.resolvedIds], stressLevel:S.stressLevel,
+      ts:Date.now()
+    };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+  } catch(e){}
+}
+
+function loadGame() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    if (!data.name || !data.ts) return false;
+    Object.assign(S, data);
+    return true;
+  } catch(e){ return false; }
+}
+
+function clearSave() {
+  try { localStorage.removeItem(SAVE_KEY); } catch(e){}
+}
+
+// ════════════════════════════════════════
+//  DATA: INVESTIGATION AREAS
+// ════════════════════════════════════════
+const INVEST_AREAS = [
+  {
+    id:'trabajo', icon:'💼', label:'Trabajo', locked:false,
+    title:'Situación Laboral',
+    content:`<p style="font-size:14px;color:#8ab4cc;line-height:1.7;margin-bottom:10px">Rosa trabaja en una oficina administrativa, <strong>8-9 horas diarias</strong>, con alta carga de trabajo y plazos constantes. Lleva 12 años en el mismo puesto. Refiere <span style="color:var(--glow2)">"estrés permanente"</span>.</p><div style="background:rgba(255,204,0,.07);border:1px solid rgba(255,204,0,.2);padding:10px;margin-top:8px"><div style="font-family:var(--mono);font-size:9px;color:var(--glow4);margin-bottom:4px">💡 VÍNCULO CLÍNICO</div><div style="font-size:12px;color:#8ab4cc;line-height:1.6">El estrés crónico eleva noradrenalina y adrenalina → ↑FC → ↑GC → ↑PA. El sedentarismo contribuye a rigidez arterial.</div></div>`,
+    effect:()=>{ updateStability(+4); updatePA(-3); toast('📂 Contexto laboral registrado'); }
+  },
+  {
+    id:'dieta', icon:'🍽️', label:'Dieta diaria', locked:false,
+    title:'Hábitos Alimentarios',
+    content:`<div class="data-highlight"><div class="dh-row"><div class="dh-key">DESAYUNO</div><div class="dh-val red">2 marraquetas con cecinas + té azucarado</div></div><div class="dh-row"><div class="dh-key">ALMUERZO</div><div class="dh-val red">Ramen instantáneo o comida rápida</div></div><div class="dh-row"><div class="dh-key">ONCE</div><div class="dh-val red">Marraqueta con jamón y queso</div></div><div class="dh-row"><div class="dh-key">FRUTAS/VERDURAS</div><div class="dh-val red">Raramente. "No tengo tiempo ni plata"</div></div></div><div style="background:rgba(255,75,110,.07);border:1px solid rgba(255,75,110,.2);padding:10px;margin-top:8px"><div style="font-family:var(--mono);font-size:9px;color:var(--glow2);margin-bottom:4px">⚠ ALERTA NUTRICIONAL</div><div style="font-size:12px;color:#8ab4cc;line-height:1.6">Ingesta estimada: <strong>10-14g de sal/día</strong> (OMS recomienda máx 5g). Sin potasio de frutas/verduras, pierde el antagonista natural del sodio.</div></div>`,
+    effect:()=>{ updateStability(+3); toast('🍽️ Dieta registrada'); }
+  },
+  {
+    id:'familia', icon:'👨‍👩‍👧', label:'Antecedentes', locked:false,
+    title:'Historia Familiar y Médica',
+    content:`<div class="data-highlight"><div class="dh-row"><div class="dh-key">MADRE</div><div class="dh-val red">Falleció de ACV a los 62 años</div></div><div class="dh-row"><div class="dh-key">PADRE</div><div class="dh-val" style="color:var(--glow5)">Cardiopatía hipertensiva</div></div><div class="dh-row"><div class="dh-key">CONTROLES</div><div class="dh-val red">Nunca ha ido a control médico</div></div><div class="dh-row"><div class="dh-key">MEDICAMENTOS</div><div class="dh-val red">Ninguno. Nunca diagnosticada.</div></div></div>`,
+    effect:()=>{ updateStability(+3); toast('👨‍👩‍👧 Antecedentes registrados'); }
+  },
+  {
+    id:'despensa', icon:'🛒', label:'Despensa', locked:true,
+    title:'Análisis de la Despensa',
+    content:`<p style="font-size:14px;color:#8ab4cc;margin-bottom:12px">La hija trajo los productos habituales de Rosa:</p>`,
+    effect:()=>{}
+  },
+  {
+    id:'habitos', icon:'🏃', label:'Estilo de vida', locked:false,
+    title:'Estilo de Vida',
+    content:`<div class="data-highlight"><div class="dh-row"><div class="dh-key">EJERCICIO</div><div class="dh-val red">Ninguno regular</div></div><div class="dh-row"><div class="dh-key">PASOS DIARIOS</div><div class="dh-val red">Estimado menor a 2.000</div></div><div class="dh-row"><div class="dh-key">SUEÑO</div><div class="dh-val" style="color:var(--glow5)">5-6 hrs · calidad baja</div></div><div class="dh-row"><div class="dh-key">TABACO</div><div class="dh-val">No fumadora</div></div><div class="dh-row"><div class="dh-key">CAFÉ AL DÍA</div><div class="dh-val red">4-5 tazas (estimulante simpático)</div></div></div>`,
+    effect:()=>{ updateStability(+3); toast('🏃 Estilo de vida registrado'); }
+  },
+];
+
+// ════════════════════════════════════════
+//  DATA: ALERTAS — 27 PREGUNTAS
+//  Correct answers distributed: A=8 B=7 C=6 D=6
+//  2 instakill questions marked with instakill:true
+// ════════════════════════════════════════
+const ALERTS = [
+// ── FASE 1 ── (aparecen con delay escalonado)
+{
+  id:'a1',phase:1,type:'critical',typeLabel:'⚠ ENFERMERÍA — URGENTE',
+  title:'Presión no cede con reposo',
+  preview:'Rosa lleva 15 min en observación — PA sigue en 186/112...',
+  timed:true,timeLimit:90,
+  narrative:`Enfermería llama: <strong>"Doctor/a, la paciente lleva 15 minutos en reposo y la presión no cede. Sigue en 186/112 mmHg. Dolor de cabeza <span class='red'>9/10</span>. Necesitamos indicación."</strong>`,
+  question:'¿Por qué la presión NO cede solo con reposo en este caso?',
+  options:[
+    {text:'Porque el reposo puntual no puede revertir años de volemia aumentada por sodio, rigidez arterial crónica ni la activación persistente del eje renina-angiotensina.', correct:true},   // A
+    {text:'Porque Rosa no está respirando correctamente y la técnica de respiración sería suficiente para normalizar la presión en este contexto hipertensivo agudo.', correct:false},
+    {text:'Porque el reposo solo funciona en hipertensión leve y aquí basta con esperar más tiempo hasta que el sistema nervioso autónomo regule la presión.', correct:false},
+    {text:'Porque el corazón necesita exclusivamente un sedante para reducir la frecuencia cardíaca y con eso bajar la presión sistólica al rango normal.', correct:false},
+  ],
+  feedbackOk:{title:'✅ Correcto',text:'Exacto. La PA de Rosa es resultado de <strong>volemia aumentada</strong> (sodio crónico) + <strong>rigidez arterial</strong> + eje RAA activo. El reposo puntual no puede revertir ninguno de esos mecanismos.'},
+  feedbackFail:{title:'⚠ Incorrecto',text:'La presión alta crónica no se resuelve con reposo. Involucra volemia elevada, RP aumentada y eje RAA activado. Ninguno se revierte en minutos.'},
+  onCorrect:()=>{ updateStability(+8); updatePA(-6); updateVitals({fc:91}); },
+  onFail:()=>{ updateStability(-5); },
+},
+{
+  id:'a2',phase:1,type:'lab',typeLabel:'🧪 LABORATORIO — RESULTADO',
+  title:'Exámenes de sangre: Na⁺ y K⁺',
+  preview:'Laboratorio sube primeros resultados: Na⁺ 148 — K⁺ 3.1...',
+  timed:false,
+  narrative:`<strong>Laboratorio Lumina</strong> ha subido los primeros resultados de Rosa:`,
+  dataHighlight:[
+    {key:'Sodio (Na⁺)',val:'148 mEq/L',alert:true,note:'Normal: 135-145'},
+    {key:'Potasio (K⁺)',val:'3.1 mEq/L',alert:true,note:'Normal: 3.5-5.0'},
+    {key:'Creatinina',val:'1.2 mg/dL',alert:false,note:'Límite alto'},
+    {key:'Glucosa',val:'105 mg/dL',alert:false,note:'Levemente elevada'},
+  ],
+  question:'¿Qué explican los niveles de Na⁺ y K⁺ respecto a la presión arterial de Rosa?',
+  options:[
+    {text:'El potasio bajo es el único dato relevante; el Na⁺ en 148 mEq/L está prácticamente dentro del rango y no puede causar una crisis de esta magnitud.', correct:false},
+    {text:'El Na⁺ elevado aumenta la osmolaridad plasmática, retiene agua vía ADH, eleva la volemia y la PA; el K⁺ bajo agrava esto al quitar el antagonista natural del sodio a nivel vascular y renal.', correct:true}, // B
+    {text:'Estos valores son casi normales y no explican la crisis; deben buscarse otras causas como una enfermedad renal o endocrina grave preexistente.', correct:false},
+    {text:'El Na⁺ elevado solo afecta a los riñones de forma directa y no tiene ningún impacto sobre la presión arterial sistémica ni sobre la volemia circulante.', correct:false},
+  ],
+  feedbackOk:{title:'✅ Correcto',text:'Na⁺ 148 → osmolaridad ↑ → ADH → retención H₂O → volemia ↑ → PA ↑. K⁺ 3.1 agrava: menos vasodilatación y más retención de sodio.'},
+  feedbackFail:{title:'⚠ Incorrecto',text:'El sodio elevado aumenta osmolaridad → ADH → retención de agua → mayor volemia → PA ↑. El K⁺ bajo quita el freno fisiológico del sodio.'},
+  onCorrect:()=>{ updateStability(+10); updatePA(-5); updateVitals({na:148,k:3.1}); showLabsInExpediente(); },
+  onFail:()=>{ updateStability(-3); updateVitals({na:148,k:3.1}); showLabsInExpediente(); },
+},
+{
+  id:'a10',phase:1,type:'critical',typeLabel:'⚠ TRIAGE — PRIORIDAD ALTA',
+  title:'Escotomas y cefalea: ¿daño a órgano blanco?',
+  preview:'Enfermería pregunta si los escotomas son solo migraña...',
+  timed:true,timeLimit:65,
+  narrative:`Enfermería: <strong>"Doctor/a, la paciente insiste en que ve puntos brillantes y la cabeza le late fuerte. ¿Lo dejamos como migraña o esto es daño a órgano blanco?"</strong><br>La combinación <span class="red">cefalea intensa + escotomas + PA 190/115</span> exige decisión rápida.`,
+  question:'¿Qué interpretación es más adecuada frente a estos signos en Rosa?',
+  options:[
+    {text:'Representan una cefalea tensional aislada por el estrés del día; basta con bajar la luz del box y observar sin mayor intervención clínica adicional.', correct:false},
+    {text:'Corresponden a hipoglicemia leve; la prioridad inmediata es ofrecer un jugo azucarado y esperar una hora para reevaluar antes de escalar el tratamiento.', correct:false},
+    {text:'Sugieren compromiso vascular en retina y encéfalo; el caso debe tratarse como crisis hipertensiva con riesgo activo de daño a órgano blanco de forma urgente.', correct:true}, // C
+    {text:'Sugieren deshidratación simple; la prioridad es hidratación oral abundante y observación durante dos horas antes de iniciar cualquier manejo farmacológico.', correct:false},
+  ],
+  feedbackOk:{title:'✅ Correcto',text:'En este contexto, los síntomas visuales + cefalea + PA crítica obligan a pensar en daño a órgano blanco. No puede tratarse como migraña ordinaria.'},
+  feedbackFail:{title:'⚠ Priorización insuficiente',text:'Los síntomas visuales + cefalea en una paciente con PA 190/115 son compatibles con compromiso vascular retinal y cerebral. Esperar puede costar consecuencias irreversibles.'},
+  onCorrect:()=>{ updateStability(+7); updatePA(-4); },
+  onFail:()=>{ updateStability(-5); updatePA(+3); },
+},
+{
+  id:'a11',phase:1,type:'nurse',typeLabel:'👩‍⚕️ ENFERMERÍA — VIGILANCIA',
+  title:'¿Qué variable vigilarías más de cerca?',
+  preview:'El box puede resaltar un parámetro dominante en el monitor...',
+  timed:false,
+  narrative:`El sistema del box permite resaltar solo una variable como prioridad de seguimiento durante los próximos minutos. Rosa sigue con cefalea y visión alterada.`,
+  question:'¿Qué foco de vigilancia tiene más sentido clínico en esta fase aguda?',
+  options:[
+    {text:'La presión arterial y el estado neurológico; porque un deterioro visual o de conciencia cambia de inmediato la gravedad del cuadro e indica progresión del daño vascular.', correct:true}, // A
+    {text:'Solo la temperatura corporal; porque la fiebre explicaría mejor la cefalea en una paciente de esta edad y condición clínica particular.', correct:false},
+    {text:'Solo la saturación de oxígeno; porque la hipertensión no se evalúa con parámetros neurológicos y el estado mental no es relevante en esta fase inicial.', correct:false},
+    {text:'Solo el peso corporal; porque el volumen sanguíneo se calcula mejor con cambios rápidos de masa corporal en tiempo real.', correct:false},
+  ],
+  feedbackOk:{title:'✅ Correcto',text:'En crisis hipertensiva: vigila PA + estado neurológico juntos. Un cambio en conciencia, lenguaje o visión puede señalar progresión a daño encefálico.'},
+  feedbackFail:{title:'⚠ Incompleto',text:'La vigilancia neurológica es inseparable del control de PA en este caso. La paciente puede deteriorarse aunque el número del monitor no cambie drásticamente al principio.'},
+  onCorrect:()=>{ updateStability(+6); },
+  onFail:()=>{ updateStability(-3); },
+},
+{
+  id:'a23',phase:1,type:'nurse',typeLabel:'👩‍⚕️ ENFERMERÍA — INSTAKILL',
+  instakill:true,
+  title:'⚡ ALERTA CRÍTICA: Rosa convulsa en el box',
+  preview:'Convulsión tónico-clónica. 30 segundos. El equipo espera indicación...',
+  timed:true,timeLimit:45,
+  narrative:`<strong class="red" style="color:var(--glow2)">🚨 CÓDIGO ROJO — BOX 3</strong><br>Rosa presentó una convulsión tónico-clónica de 30 segundos. El monitor muestra PA 202/120 mmHg. El equipo espera indicación inmediata de manejo.<br><br>Esto sugiere <strong>encefalopatía hipertensiva</strong>. Las decisiones en los próximos segundos son determinantes.`,
+  question:'¿Cuál es la indicación más urgente y correcta en este escenario de encefalopatía hipertensiva aguda?',
+  options:[
+    {text:'Esperar a que la convulsión cese sola sin intervenir, observar durante 5 minutos y reevaluar solo si se repite el episodio antes de actuar.', correct:false},
+    {text:'Reducir la presión arterial de forma rápida e inmediata, proteger la vía aérea, administrar antihipertensivo IV de acción rápida y llamar a neurología de urgencia.', correct:true}, // B
+    {text:'Administrar antiepiléptico oral de inmediato y enviar a Rosa de alta con indicación de control en 48 horas dado que la convulsión ya cedió.', correct:false},
+    {text:'Acostar a Rosa de lado, apagar el monitor para evitar alarmas innecesarias y esperar que el cuerpo regule la presión de forma natural sin intervención.', correct:false},
+  ],
+  feedbackOk:{title:'✅ Decisión correcta — Paciente estabilizada',text:'En encefalopatía hipertensiva con convulsión: proteger vía aérea + antihipertensivo IV de acción rápida + neurología urgente. Actuar en minutos previene daño cerebral irreversible.'},
+  feedbackFail:{title:'💀 DECISIÓN FATAL — INSTAKILL',text:'Una convulsión por encefalopatía hipertensiva requiere acción inmediata. La inacción o el manejo incorrecto en este escenario conduce al daño cerebral irreversible y muerte.'},
+  onCorrect:()=>{ updateStability(+10); updatePA(-15); toast('✅ Decisión crítica correcta — Rosa estabilizada'); },
+  onFail:()=>{ triggerDeath('La convulsión por encefalopatía hipertensiva no fue manejada correctamente. El daño cerebral fue irreversible.'); },
+},
+
+// ── FASE 2 ──
+{
+  id:'a3',phase:2,type:'nurse',typeLabel:'👩‍⚕️ OBSERVACIÓN — ENFERMERÍA',
+  title:'Rosa pregunta: "¿por qué me pasó esto?"',
+  preview:'"Siempre he comido así. ¿Eso puede ser tan malo?"',
+  timed:false,
+  narrative:`Enfermera: <strong>"Doctor/a, Rosa pregunta: <em>'Siempre he comido así, igual que mi mamá. ¿Eso puede haberme enfermado?'</em>"</strong><br>Rosa consume más de <span class="red">12g de sodio al día</span> (OMS recomienda máx 5g).`,
+  question:'¿Cuál es la explicación biológica más completa y honesta para Rosa?',
+  options:[
+    {text:'La sal solo afecta a personas con predisposición genética ya diagnosticada; en quienes no tienen antecedentes, el sodio no genera daño acumulativo ni activa mecanismos hipertensivos significativos.', correct:false},
+    {text:'La hipertensión de Rosa es de origen genético exclusivamente; la dieta solo influye en adultos jóvenes, no en personas de más de 50 años que llevan mucho tiempo con esos hábitos.', correct:false},
+    {text:'El problema es parcial; la sal afecta principalmente a personas sensibles, pero en la mayoría no puede causar una crisis tan severa sin otro factor desencadenante identificable.', correct:false},
+    {text:'Sí. El sodio crónico en exceso altera la osmolaridad, retiene agua, aumenta el volumen sanguíneo y activa el eje RAA, elevando la presión de forma sostenida durante años hasta la crisis.', correct:true}, // D
+  ],
+  feedbackOk:{title:'✅ Correcto',text:'El sodio crónico eleva osmolaridad → ADH → volemia ↑ → PA ↑. También activa el eje RAA que amplifica la retención. El daño es gradual y silencioso hasta la crisis.'},
+  feedbackFail:{title:'⚠ Incorrecto',text:'La dieta alta en sodio tiene efecto acumulativo real. Aumenta osmolaridad, retiene agua, activa eje RAA y cronifica la hipertensión independientemente de la edad.'},
+  onCorrect:()=>{ updateStability(+9); updatePA(-5); },
+  onFail:()=>{ updateStability(-3); },
+},
+{
+  id:'a4',phase:2,type:'lab',typeLabel:'🧪 HORMONAL — ANÁLISIS',
+  title:'El eje RAA: el villano hormonal del caso',
+  preview:'¿Está activo el eje renina-angiotensina-aldosterona en Rosa?',
+  timed:false,
+  narrative:`El adjunto pregunta: <strong>"¿El eje renina-angiotensina-aldosterona está jugando un rol en el cuadro de Rosa?"</strong><br>Rosa lleva años con presión alta no tratada y riñón crónicamente expuesto a hipertensión.`,
+  question:'¿Qué rol probable tiene el eje RAA en este caso clínico?',
+  options:[
+    {text:'El eje RAA probablemente está sobreactivado: genera más angiotensina II (vasoconstrictor) y aldosterona (retiene Na⁺), cerrando un círculo vicioso que agrava crónicamente la hipertensión.', correct:true}, // A
+    {text:'El eje RAA solo actúa en personas con enfermedad renal severa confirmada; en Rosa, sin ese diagnóstico, este eje no puede tener ninguna participación en la crisis actual.', correct:false},
+    {text:'El eje RAA baja la presión en situaciones de estrés agudo; en este momento estaría funcionando como mecanismo protector que intenta compensar la hipertensión de Rosa.', correct:false},
+    {text:'El eje RAA solo regula el potasio sérico y no tiene ningún efecto directo sobre la presión arterial sistémica ni sobre la volemia circulante total.', correct:false},
+  ],
+  feedbackOk:{title:'✅ El villano hormonal',text:'Eje RAA: <strong>renina → angiotensina I → II (vasoconstrictor) → aldosterona (retiene Na⁺, excreta K⁺)</strong>. En Rosa, la hipertensión crónica puede haber "entrenado" este eje a mantenerse activo.'},
+  feedbackFail:{title:'⚠ Incorrecto',text:'El eje RAA opera en función del volumen circulante, no solo en enfermedad renal declarada. Ante hipertensión crónica, puede malinterpretar el estado hemodinámico y retener más sodio y agua.'},
+  onCorrect:()=>{ updateStability(+8); updatePA(-5); },
+  onFail:()=>{ updateStability(-4); },
+},
+{
+  id:'a5',phase:2,type:'critical',typeLabel:'⚠ MONITOR — ALERTA VASCULAR',
+  title:'¡PA sube a 196/118! Rosa pierde visión momentáneamente',
+  preview:'Pico tensional. Rosa reporta oscurecimiento visual de 3 segundos...',
+  timed:true,timeLimit:75,
+  narrative:`Monitor: <strong class="red" style="color:var(--glow2)">PA: 196/118 mmHg.</strong> Rosa reporta oscurecimiento visual de 3 segundos. Siente latidos en la cabeza. Enfermería te llama urgente.`,
+  question:'¿Por qué la presión alta puede generar daño en retina y cerebro, no solo en el corazón?',
+  options:[
+    {text:'Solo el corazón sufre con la hipertensión severa; el cerebro tiene barreras anatómicas que lo protegen completamente de variaciones tensionales bruscas o sostenidas.', correct:false},
+    {text:'Los escotomas y el oscurecimiento visual son exclusivamente síntomas de estrés psicológico agudo y no tienen ninguna base vascular ni relación con el nivel real de PA.', correct:false},
+    {text:'La retina solo se inflama por elevación de temperatura corporal; la presión arterial no puede afectar directamente a los vasos retinales por sus características anatómicas.', correct:false},
+    {text:'La PA alta sostenida daña el endotelio en todos los vasos; en retina y cerebro son más delgados y sensibles, haciendo que el exceso de presión pueda romperlos o generar isquemia local.', correct:true}, // D
+  ],
+  feedbackOk:{title:'✅ Correcto — Daño endotelial sistémico',text:'El endotelio reviste todos los vasos. En retina y cerebro, los vasos finos son especialmente vulnerables: la hipertensión sostenida puede generar <strong>rotura o isquemia local</strong>, explicando los escotomas y el riesgo de ACV.'},
+  feedbackFail:{title:'⚠ Incorrecto',text:'El cerebro no está protegido de la hipertensión severa. Los vasos retinales y cerebrales son especialmente sensibles a la presión elevada por su pequeño calibre y su función crítica.'},
+  onCorrect:()=>{ updateStability(+10); updatePA(-8); updateVitals({fc:89}); },
+  onFail:()=>{ updateStability(-7); updatePA(+5); },
+},
+{
+  id:'a12',phase:2,type:'nurse',typeLabel:'👩‍⚕️ ENFERMERÍA — HÁBITO',
+  title:'Cafeína, estrés y gasto cardíaco',
+  preview:'"Mi mamá toma cuatro o cinco cafés al día para aguantar..."',
+  timed:false,
+  narrative:`La hija de Rosa agrega: <strong>"Mi mamá toma cuatro o cinco cafés al día para aguantar la oficina."</strong><br>El <strong>gasto cardíaco (GC = FC × VS)</strong> es uno de los dos pilares de la PA. El estrés ya eleva las catecolaminas.`,
+  question:'¿Cómo encaja la cafeína con el mecanismo de hipertensión de Rosa?',
+  options:[
+    {text:'La cafeína baja la frecuencia cardíaca y por eso suele compensar cuadros hipertensivos al reducir el gasto cardíaco de forma natural en adultos con estrés crónico.', correct:false},
+    {text:'La cafeína solo eleva el azúcar en sangre y no añade ningún efecto cardiovascular relevante sobre la presión arterial ni sobre el sistema nervioso simpático.', correct:false},
+    {text:'La cafeína y el estrés favorecen mayor FC y respuesta simpática, elevando el GC crónicamente y contribuyendo a sostener la PA alta junto a la volemia elevada.', correct:true}, // C
+    {text:'La cafeína solo afecta el sueño; no tiene relación fisiológica directa con la presión arterial de una adulta de 54 años con hipertensión de larga data.', correct:false},
+  ],
+  feedbackOk:{title:'✅ Correcto',text:'Cafeína + estrés → actividad simpática ↑ → FC ↑ → GC ↑ (GC = FC × VS). Esto se suma a la volemia alta y a la RP elevada: dos factores multiplicados en la fórmula PA = GC × RP.'},
+  feedbackFail:{title:'⚠ Incorrecto',text:'La cafeína no es la causa principal, pero agrava la respuesta simpática y sostiene FC elevada. En Rosa, eso se suma a la volemia alta y a la resistencia periférica aumentada por rigidez arterial.'},
+  onCorrect:()=>{ updateStability(+7); updateVitals({fc:90}); },
+  onFail:()=>{ updateStability(-3); },
+},
+{
+  id:'a19',phase:2,type:'nurse',typeLabel:'👩‍⚕️ ENFERMERÍA — SILENCIO',
+  title:'¿Por qué Rosa nunca sintió nada hasta hoy?',
+  preview:'"Nunca supe que tenía la presión alta. ¿Cómo es posible?"',
+  timed:false,
+  narrative:`Rosa pregunta con confusión: <span class="gold">"Llevé años comiendo así. ¿Cómo es posible que nunca sentí nada hasta hoy? ¿Mi cuerpo no me avisó?"</span>`,
+  question:'¿Por qué la hipertensión de Rosa se desarrolló en silencio durante años?',
+  options:[
+    {text:'Los barorreceptores y el riñón compensaron progresivamente la presión creciente, recalibrando el "set point" al alza; la hipertensión instala daño sin síntomas hasta que los órganos blanco ya no toleran más.', correct:true}, // A
+    {text:'Rosa simplemente ignoró los síntomas que sin duda estaban presentes durante años; la hipertensión siempre produce señales notables desde sus etapas más tempranas y leves.', correct:false},
+    {text:'La hipertensión solo produce síntomas en personas con predisposición genética; en Rosa, al ser adquirida por hábitos, nunca podría haber generado señales previas de ningún tipo.', correct:false},
+    {text:'La presión de Rosa era completamente normal hasta hace unas semanas; la crisis fue repentina y aguda sin ningún período previo de desarrollo crónico o silencioso.', correct:false},
+  ],
+  feedbackOk:{title:'✅ La "asesina silenciosa"',text:'Los barorreceptores son adaptativos: si la PA sube lentamente durante años, reajustan su "set point". El riñón también pierde eficiencia excretora. Por eso la hipertensión daña en silencio durante años antes de la crisis.'},
+  feedbackFail:{title:'⚠ Incorrecto',text:'La hipertensión raramente produce síntomas evidentes en etapas tempranas. Los mecanismos de compensación se adaptan progresivamente a presiones más altas, generando una "normalidad falsa" que daña órganos sin que la persona lo note.'},
+  onCorrect:()=>{ updateStability(+8); },
+  onFail:()=>{ updateStability(-3); },
+},
+
+// ── FASE 3 ──
+{
+  id:'a6',phase:3,type:'nurse',typeLabel:'👩‍⚕️ DILEMA — SOCIAL',
+  title:'"Yo no elegí ser pobre" — dilema de Rosa',
+  preview:'"Traje lo que encontré en la cocina de mi mamá..."',
+  timed:false,
+  narrative:`La hija llega con una bolsa. <span class="gold">"Doctor/a, le traje lo que tiene en la cocina."</span><br>Rosa dice en voz baja: <span class="red">"Yo no elegí ser pobre. Compro lo que alcanza."</span><br>Hay silencio en el box.`,
+  question:'¿Cómo entiendes la frase de Rosa en el contexto de su cuadro clínico?',
+  isText:true,
+  placeholder:'Reflexiona: ¿qué factores estructurales limitaron las opciones de Rosa? ¿Es solo responsabilidad individual?',
+  feedbackText:'No hay respuesta única. Es una invitación a pensar en los <strong>determinantes sociales de la salud</strong>: acceso económico, entorno alimentario, carga laboral, nivel educativo. La enfermedad de Rosa no es solo biológica: es una historia social escrita en su cuerpo.',
+  onSubmit:()=>{ updateStability(+8); unlockInvestArea('despensa'); toast('🛒 Despensa de Rosa desbloqueada'); },
+},
+{
+  id:'a7',phase:3,type:'lab',typeLabel:'🧪 ANÁLISIS — SODIO DIARIO',
+  title:'Conteo de sodio en la despensa de Rosa',
+  preview:'El equipo calculó la ingesta diaria estimada de sodio...',
+  timed:false,
+  narrative:`Nutrición analizó los productos de Rosa. La OMS recomienda <strong style="color:var(--glow3)">menos de 5g de sal al día</strong> (~2.000 mg de sodio).`,
+  isPantryAlert:true,
+  question:'¿Cuántas veces supera Rosa el límite diario de sodio y qué consecuencia fisiológica directa tiene ese exceso?',
+  options:[
+    {text:'Solo 1.2 veces el límite; una diferencia marginal que no puede causar hipertensión por sí sola ni explicar una crisis hipertensiva severa como esta.', correct:false},
+    {text:'Aproximadamente 2 a 3 veces el límite; el sodio extra retiene agua en el plasma elevando la volemia, el gasto cardíaco y por ende la presión arterial de manera crónica.', correct:true}, // B
+    {text:'El conteo de sodio en etiquetas no sirve porque depende exclusivamente de cómo cocina Rosa en casa, no de los productos envasados que compra habitualmente.', correct:false},
+    {text:'Más de 10 veces el límite; eso causaría una falla renal aguda inmediata, no solo hipertensión crónica gradual como la que presenta Rosa actualmente.', correct:false},
+  ],
+  feedbackOk:{title:'✅ Correcto',text:'Rosa consume ~10-14g de sal/día, 2-3 veces el límite OMS. Cada gramo extra de Na⁺ retiene ~100 ml de agua en el espacio vascular → volemia ↑ → corazón trabaja más → PA ↑.'},
+  feedbackFail:{title:'⚠ Incorrecto',text:'Consume 10-14g de sal/día: 2-3 veces el límite. Esto no causa falla renal aguda, pero sí hipertensión progresiva al aumentar la volemia y activar el eje RAA durante años.'},
+  onCorrect:()=>{ updateStability(+8); updatePA(-6); },
+  onFail:()=>{ updateStability(-4); },
+},
+{
+  id:'a13',phase:3,type:'lab',typeLabel:'🧪 PERFIL LIPÍDICO',
+  title:'Colesterol alto y rigidez arterial',
+  preview:'Laboratorio: LDL alto, triglicéridos elevados, HDL bajo...',
+  timed:false,
+  narrative:`Perfil lipídico completo:`,
+  dataHighlight:[
+    {key:'Colesterol LDL',val:'ALTO',alert:true,note:'Favorece aterosclerosis'},
+    {key:'Triglicéridos',val:'ALTOS',alert:true,note:'Dieta ultraprocesada'},
+    {key:'HDL',val:'BAJO',alert:true,note:'Menor protección vascular'},
+    {key:'PCR ultrasensible',val:'Elevada',alert:true,note:'Inflamación vascular crónica'},
+  ],
+  question:'¿Qué explican estos datos respecto a la presión arterial de Rosa?',
+  options:[
+    {text:'Solo explican aumento de peso corporal pero no modifican la presión en arterias ni en vasos sanguíneos de ningún calibre ni localización específica del organismo.', correct:false},
+    {text:'Favorecen aterosclerosis y rigidez arterial, lo que reduce la elasticidad del vaso, aumenta la resistencia periférica y eleva la presión contra la que trabaja el corazón.', correct:true}, // B
+    {text:'Muestran que Rosa tiene buena protección vascular gracias al HDL; por tanto la resistencia periférica debería estar disminuida en este contexto clínico específico.', correct:false},
+    {text:'Se relacionan exclusivamente con enfermedades hepáticas y no tienen valor para entender la fisiopatología de la crisis hipertensiva que presenta Rosa hoy.', correct:false},
+  ],
+  feedbackOk:{title:'✅ Correcto — RP elevada',text:'LDL alto + triglicéridos altos + inflamación → aterosclerosis → rigidez arterial → <strong>RP aumentada</strong>. El corazón debe empujar con más fuerza para mover la misma sangre.'},
+  feedbackFail:{title:'⚠ Incorrecto',text:'La dieta alta en grasas no solo altera el peso: daña el endotelio, favorece placas y aumenta la rigidez arterial. Esa rigidez eleva la resistencia periférica y sostiene la hipertensión.'},
+  onCorrect:()=>{ updateStability(+8); updatePA(-4); },
+  onFail:()=>{ updateStability(-4); },
+},
+{
+  id:'a14',phase:3,type:'lab',typeLabel:'🧪 EQUILIBRIO IÓNICO',
+  title:'El potasio: el protector que falta',
+  preview:'"¿El problema es solo mucha sal o también poco potasio?"',
+  timed:false,
+  narrative:`Un interno comenta: <strong>"¿Entonces esto es solo por comer mucha sal?"</strong>. Rosa casi no consume frutas ni verduras. El potasio brilla por su ausencia en su dieta.`,
+  question:'¿Qué rol cumple el potasio y por qué su déficit agrava la hipertensión de Rosa?',
+  options:[
+    {text:'Solo sirve para los músculos esqueléticos; su déficit no tiene relación directa con la regulación de la presión arterial ni con la función renal o vascular.', correct:false},
+    {text:'Su déficit compensa el exceso de sodio de alguna manera; en realidad podría tener un efecto protector paradójico sobre la crisis hipertensiva actual de Rosa.', correct:false},
+    {text:'Solo importa cuando el sodio está bajo; en el caso de Rosa con sodio elevado, el potasio no añade ninguna información fisiológica útil para el manejo.', correct:false},
+    {text:'El potasio ayuda a excretar sodio y favorece la relajación vascular; si Rosa consume poco, pierde un factor protector renal y vascular frente a la hipertensión crónica.', correct:true}, // D
+  ],
+  feedbackOk:{title:'✅ Balance Na⁺/K⁺ comprendido',text:'El K⁺ favorece natriuresis (excreción de Na⁺) y vasodilatación. Rosa no solo tiene mucho sodio: también tiene muy poco potasio, perdiendo su antagonista natural.'},
+  feedbackFail:{title:'⚠ Incompleto',text:'La hipertensión de Rosa no se explica solo por exceso de sodio. El K⁺ bajo quita el freno fisiológico: menos vasodilatación y menor excreción de Na⁺ por vía renal.'},
+  onCorrect:()=>{ updateStability(+8); updatePA(-5); updateVitals({k:3.3}); },
+  onFail:()=>{ updateStability(-3); },
+},
+{
+  id:'a17',phase:3,type:'critical',typeLabel:'⚠ ENDOTELIO — ATEROSCLEROSIS',
+  title:'La presión "lija" las arterias de Rosa',
+  preview:'Fondo de ojo: arteriolas engrosadas. Signo AV presente...',
+  timed:false,
+  narrative:`El adjunto muestra imágenes de fondo de ojo: <strong>"Mira las arteriolas. Están engrosadas, con signo AV. Esto no ocurrió en un día."</strong><br>Rosa lleva años con PA alta no diagnosticada. La presión constante actúa como una "lija" en la pared interna de los vasos.`,
+  question:'¿Cómo se relacionan la presión alta crónica, el endotelio y la aterosclerosis en Rosa?',
+  options:[
+    {text:'La presión alta lesiona el endotelio creando micro-heridas donde se depositan las grasas de la dieta, formando placas que estrechan el vaso y aumentan aún más la resistencia periférica.', correct:true}, // A
+    {text:'La aterosclerosis solo afecta a personas mayores de 65 años con diagnóstico previo; en Rosa, de 54 años, el endotelio está intacto y no puede explicar la crisis actual.', correct:false},
+    {text:'El endotelio solo actúa como barrera mecánica pasiva y no tiene funciones activas en la regulación de la presión arterial ni en la respuesta inflamatoria vascular crónica.', correct:false},
+    {text:'Las grasas de la dieta de Rosa se eliminan completamente por el riñón antes de poder afectar las arterias, por lo que la aterosclerosis no es relevante en este caso clínico.', correct:false},
+  ],
+  feedbackOk:{title:'✅ Círculo vicioso endotelial',text:'PA alta → lesiona endotelio → LDL se depositan → placas → vasos más estrechos y rígidos → RP ↑ → PA ↑ aún más. Un círculo vicioso que se alimenta solo.'},
+  feedbackFail:{title:'⚠ Incorrecto',text:'La aterosclerosis no espera a los 65 años. La PA alta crónica y la dieta en grasas saturadas dañan el endotelio desde décadas antes. En Rosa, ese daño ya es visible en fondo de ojo.'},
+  onCorrect:()=>{ updateStability(+9); updatePA(-5); },
+  onFail:()=>{ updateStability(-4); },
+},
+{
+  id:'a18',phase:3,type:'critical',typeLabel:'⚠ VOLEMIA — MECANISMO CLAVE',
+  title:'La cadena del sodio: explícala ante el equipo',
+  preview:'El Dr. Vega te pregunta frente al equipo cómo el ramen se convierte en presión alta...',
+  timed:true,timeLimit:70,
+  narrative:`Dr. Vega: <strong>"Residente, explícame: ¿cómo exactamente el ramen de la señora Rosa se convierte en presión alta? Paso a paso."</strong><br>Todos te miran.`,
+  question:'¿Cuál es la cadena fisiológica correcta que conecta el sodio de la dieta con el aumento de presión arterial?',
+  options:[
+    {text:'El sodio va directo al corazón a través de la sangre y lo hace contraer con más fuerza de inmediato; la volemia y la osmolaridad no juegan ningún papel en este mecanismo.', correct:false},
+    {text:'El sodio se elimina completamente por el sudor antes de llegar al riñón; por eso no modifica la osmolaridad ni la volemia en personas activas físicamente.', correct:false},
+    {text:'El sodio solo produce hipertensión cuando se combina con grasas; de forma aislada, ningún mecanismo relaciona el Na⁺ con la presión arterial sistémica.', correct:false},
+    {text:'Na⁺ elevado en plasma → osmolaridad ↑ → osmorreceptores hipotalámicos → ADH ↑ → riñón retiene agua → volemia ↑ → corazón bombea más volumen → PA sube.', correct:true}, // D
+  ],
+  feedbackOk:{title:'✅ Cadena perfecta',text:'Na⁺ ↑ → osmolaridad ↑ → ADH ↑ → riñón retiene agua → volemia ↑ → GC ↑ → PA ↑. Además el eje RAA amplifica todo esto. El sodio es un "imán" de agua hacia el torrente sanguíneo.'},
+  feedbackFail:{title:'⚠ Cadena incorrecta',text:'El sodio actúa vía osmolaridad: Na⁺ ↑ → osmolaridad ↑ → ADH ↑ → riñón retiene H₂O → volemia ↑ → PA ↑. Es una cadena indirecta pero poderosa y bien establecida.'},
+  onCorrect:()=>{ updateStability(+9); updatePA(-6); },
+  onFail:()=>{ updateStability(-5); },
+},
+{
+  id:'a24',phase:3,type:'nurse',typeLabel:'👩‍⚕️ INSTAKILL — DECISIÓN FATAL',
+  instakill:true,
+  title:'⚡ Rosa solicita alta voluntaria en crisis',
+  preview:'"Me voy a la casa. No me pasa nada." — PA 194/116 mmHg...',
+  timed:true,timeLimit:50,
+  narrative:`Rosa se levanta de la camilla: <span class="red">"Me voy a la casa. Tengo a mi nieto solo. No me pasa nada, ya me siento mejor."</span><br>La PA actual es <strong class="red" style="color:var(--glow2)">194/116 mmHg</strong>. La hija te mira esperando que intervengas. Si Rosa se va ahora, las consecuencias pueden ser inmediatas y graves.`,
+  question:'¿Cuál es la intervención más correcta y urgente en esta situación clínica?',
+  options:[
+    {text:'Dejar que Rosa se vaya porque tiene el derecho de tomar sus propias decisiones; firmar el alta voluntaria sin más explicaciones y dejar que regule su presión en casa.', correct:false},
+    {text:'Explicarle con claridad y calma que su presión está en zona de crisis y que irse ahora puede causar un ACV o un infarto; pedir apoyo de la hija y del equipo para que comprenda la gravedad real.', correct:true}, // B
+    {text:'Ignorar la situación y continuar el tratamiento sin hablar con Rosa; si ella quiere irse es su problema y el equipo médico no tiene responsabilidad una vez que ella decide.', correct:false},
+    {text:'Llamar a seguridad para impedir que Rosa se vaya de forma forzada y física, sin explicarle nada sobre su situación clínica ni sobre los riesgos de irse en este momento.', correct:false},
+  ],
+  feedbackOk:{title:'✅ Intervención correcta',text:'La comunicación clara, respetuosa y con evidencia concreta es la herramienta más poderosa. Rosa tiene derecho a decidir, pero tiene que entender el riesgo real antes de hacerlo. El equipo y la hija son aliados clave.'},
+  feedbackFail:{title:'💀 DECISIÓN FATAL — INSTAKILL',text:'Dejar ir a una paciente con PA 194/116 sin intervención comunicacional adecuada es negligencia clínica. Rosa sufrió un ACV isquémico 20 minutos después de llegar a su casa.'},
+  onCorrect:()=>{ updateStability(+8); toast('✅ Rosa acepta quedarse — explicación médica efectiva'); },
+  onFail:()=>{ triggerDeath('Rosa se fue del hospital sin el manejo adecuado de su crisis. Sufrió un ACV isquémico 20 minutos después de llegar a su casa.'); },
+},
+
+// ── FASE 4 ──
+{
+  id:'a8',phase:4,type:'lab',typeLabel:'🧪 HOMEOSTASIS — ANÁLISIS FINAL',
+  title:'¿Por qué el cuerpo de Rosa ya no puede compensar?',
+  preview:'El sistema fisiopatológico completo fue sobrepasado...',
+  timed:false,
+  narrative:`El sistema Lumina genera un resumen:<div style="background:rgba(0,200,255,.04);border:1px solid var(--border);padding:12px;font-family:var(--mono);font-size:11px;line-height:1.9;color:#8ab4cc;margin-top:10px">HOMEOSTASIS COMPROMETIDA → Na⁺ crónico ↑ → osmolaridad ↑ → ADH ↑ → volemia ↑ → GC ↑<br>+ RP ↑ (rigidez + eje RAA) → PA sostenida >160 mmHg<br>+ K⁺ déficit → menos vasodilatación<br>+ estrés → catecolaminas ↑ → FC ↑ → GC ↑<br>RESULTADO: crisis hipertensiva — mecanismos compensadores sobrepasados.</div>`,
+  question:'¿Por qué falló definitivamente la homeostasis de Rosa?',
+  options:[
+    {text:'Los mecanismos de compensación (barorreceptores, riñón, eje RAA) funcionaron años para regular la PA, pero la carga crónica de sodio, estrés y rigidez arterial los sobrepasó y recalibró el set point al alza.', correct:true}, // A
+    {text:'La presión de Rosa es alta solo porque está nerviosa hoy en urgencias; en casa seguramente es completamente normal y no refleja una enfermedad crónica subyacente de ningún tipo.', correct:false},
+    {text:'Los mecanismos homeostáticos solo regulan temperatura y glucosa; la presión arterial no tiene mecanismos de compensación propios en el organismo humano adulto.', correct:false},
+    {text:'La homeostasis nunca intentó compensar; el cuerpo de Rosa simplemente aceptó la presión alta desde el primer momento sin ningún tipo de respuesta adaptativa propia.', correct:false},
+  ],
+  feedbackOk:{title:'✅ Homeostasis comprendida',text:'La homeostasis no es estática: en Rosa, el set point de PA fue subiendo con el tiempo. Los barorreceptores se adaptaron a presiones altas. El riñón perdió eficiencia excretora. Resultado: el nuevo "normal" es peligrosamente alto.'},
+  feedbackFail:{title:'⚠ Incorrecto',text:'La homeostasis sí intentó compensar años. Pero la sobrecarga crónica recalibró todos los sensores hacia presiones más altas, resultando en una homeostasis fallida por adaptación patológica.'},
+  onCorrect:()=>{ updateStability(+12); updatePA(-10); updateVitals({fc:85}); },
+  onFail:()=>{ updateStability(-4); },
+},
+{
+  id:'a9',phase:4,type:'nurse',typeLabel:'👩‍⚕️ CIERRE CLÍNICO',
+  title:'Rosa quiere volver al trabajo mañana',
+  preview:'"Me siento mejor. Mañana tengo reunión importante..."',
+  timed:false,
+  narrative:`Rosa: <span class="gold">"Doctor/a, me siento un poco mejor. Mañana tengo una reunión importante. ¿Puedo ir al trabajo?"</span><br>La hija te mira. La crisis aguda se está manejando. El problema de fondo no ha cambiado.`,
+  question:'¿Cuál es la respuesta más correcta desde la perspectiva biológica e integral?',
+  options:[
+    {text:'Sí; si se siente mejor, el cuerpo ya sabe lo que necesita y puede retomar su rutina habitual sin ninguna restricción adicional al ser dada de alta del servicio.', correct:false},
+    {text:'Puede volver si promete no comer sal ese día y tomar la pastilla en la mañana antes de salir, lo cual sería suficiente para que su presión se mantenga estable durante la jornada.', correct:false},
+    {text:'No; su PA aún no está estabilizada y el ambiente laboral estresante fue parte de lo que desencadenó la crisis; necesita al menos 48 horas de reposo y un plan de cambio real.', correct:true}, // C
+    {text:'Depende de si tiene el medicamento; con la pastilla indicada puede hacer vida normal desde el día siguiente sin ningún tipo de restricción laboral o de actividad física.', correct:false},
+  ],
+  feedbackOk:{title:'✅ Decisión correcta',text:'"Sentirse mejor" no equivale a estar fisiológicamente estable. La PA aún está lejos del rango seguro. El estrés laboral activa el eje simpático-adrenal → FC ↑ → GC ↑ → PA ↑. Volver mañana reiniciaría el ciclo.'},
+  feedbackFail:{title:'⚠ Incorrecto',text:'La PA de Rosa aún no está en rango seguro. El estrés laboral crónico es uno de los factores identificados. Regresar sin un plan de cambio es un riesgo real y documentado.'},
+  onCorrect:()=>{ updateStability(+10); updatePA(-8); updateVitals({fc:82,na:146,k:3.4}); },
+  onFail:()=>{ updateStability(-4); },
+},
+{
+  id:'a15',phase:4,type:'nurse',typeLabel:'👩‍⚕️ PLAN DE ALTA',
+  title:'Primera indicación al egreso',
+  preview:'Enfermería pide priorizar la primera instrucción al alta...',
+  timed:false,
+  narrative:`La enfermera redacta indicaciones y te pide priorizar la primera instrucción al egreso. Rosa está más estable pero el problema de fondo sigue activo.`,
+  question:'¿Qué indicación sintetiza mejor la prioridad biológica y preventiva para las primeras 72 horas?',
+  options:[
+    {text:'Volver a la rutina habitual cuanto antes pero intentar usar menos sal solo en el almuerzo principal del día para ir reduciendo el sodio de manera gradual y tolerable.', correct:false},
+    {text:'Suspender toda actividad y toda comida sólida durante tres días completos para desintoxicar el organismo del exceso de sodio y grasas acumulados durante años.', correct:false},
+    {text:'Mantener la misma dieta pero agregar más café para compensar el cansancio que suelen provocar los medicamentos antihipertensivos al inicio del tratamiento.', correct:false},
+    {text:'Continuar control de PA, reposo relativo, reducción estricta de sodio y seguimiento precoz con tratamiento antihipertensivo indicado por el médico tratante.', correct:true}, // D
+  ],
+  feedbackOk:{title:'✅ Prioridad correcta',text:'El manejo no termina en el box. Seguimiento cercano + ajuste farmacológico + reposo relativo + reducción de Na⁺. Volver a la rutina sin cambios reiniciaría el mismo mecanismo fisiopatológico.'},
+  feedbackFail:{title:'⚠ Prioridad incorrecta',text:'El alta segura no significa abandonar el problema. La hipertensión requiere continuidad de cuidado, vigilancia y cambios sostenidos reales.'},
+  onCorrect:()=>{ updateStability(+9); updatePA(-6); },
+  onFail:()=>{ updateStability(-4); },
+},
+{
+  id:'a16',phase:4,type:'lab',typeLabel:'🧪 PREVENCIÓN — CIERRE',
+  title:'Evitar el camino al ACV de su madre',
+  preview:'¿Qué plan preventivo es más consistente con todo el caso?',
+  timed:false,
+  narrative:`El sistema Lumina pide registrar la <strong>prioridad preventiva mayor</strong> para que Rosa no repita la historia de su madre. El antecedente familiar no condena por sí solo.`,
+  question:'¿Qué enfoque preventivo es más consistente con todo lo aprendido en este caso?',
+  options:[
+    {text:'Confiar en que la predisposición genética determina el resultado, porque los hábitos y el entorno ya no pueden modificar el riesgo cardiovascular futuro de Rosa de manera significativa.', correct:false},
+    {text:'Controlar PA de forma sostenida, rediseñar dieta accesible baja en Na⁺, mejorar aporte de K⁺, reducir estrés y asegurar seguimiento clínico y educativo continuo en el tiempo.', correct:true}, // B
+    {text:'Esperar a que reaparezcan síntomas visuales o cefalea intensa antes de iniciar un plan preventivo completo y sistemático para Rosa en el corto plazo.', correct:false},
+    {text:'Limitar la prevención al uso ocasional de fármacos cuando la presión se sienta alta, sin necesidad de educación ni controles regulares en atención primaria.', correct:false},
+  ],
+  feedbackOk:{title:'✅ Cierre preventivo sólido',text:'La prevención real combina <strong>biología, hábitos y contexto</strong>. La PA se regula día a día: en el plato, en el trabajo, en el acceso a alimentos, en el seguimiento y en la educación de la paciente.'},
+  feedbackFail:{title:'⚠ Prevención insuficiente',text:'El antecedente familiar importa, pero no condena. El riesgo disminuye cuando se modifican los mecanismos: sodio, estrés, sedentarismo, seguimiento deficiente y poca educación en salud.'},
+  onCorrect:()=>{ updateStability(+10); updatePA(-6); updateVitals({fc:80,na:145,k:3.5}); },
+  onFail:()=>{ updateStability(-4); },
+},
+{
+  id:'a20',phase:4,type:'lab',typeLabel:'🧪 BARORRECEPTORES — FISIOLOGÍA',
+  title:'Los sensores de presión de Rosa están mal calibrados',
+  preview:'¿Por qué los barorreceptores de Rosa no la protegieron?',
+  timed:false,
+  narrative:`El interno pregunta: <strong>"¿Los barorreceptores no deberían haber bajado su presión automáticamente? ¿Por qué fallaron?"</strong><br>Los barorreceptores detectan cambios en el arco aórtico y el seno carotídeo.`,
+  question:'¿Qué ocurrió con los barorreceptores de Rosa a lo largo de los años?',
+  options:[
+    {text:'Los barorreceptores fueron destruidos por la hipertensión y ya no existen en el arco aórtico de Rosa; por eso no pueden actuar ni enviar señales durante la crisis actual.', correct:false},
+    {text:'Los barorreceptores se saturan después de los 50 años y dejan de funcionar completamente por envejecimiento fisiológico normal, lo cual es una consecuencia esperable.', correct:false},
+    {text:'Los barorreceptores se adaptaron a la PA alta crónica, recalibrando su punto de referencia hacia presiones más altas; ahora perciben la hipertensión de Rosa como "normal".', correct:true}, // C
+    {text:'Los barorreceptores detectaron la PA alta y enviaron señales correctas, pero el corazón ya no responde por daño miocárdico crónico e irreversible confirmado en el ECG.', correct:false},
+  ],
+  feedbackOk:{title:'✅ Recalibración de barorreceptores',text:'Los barorreceptores son adaptativos: si la PA se mantiene alta durante años, se "resetean" hacia ese nivel como nuevo set point. Dejan de generar la respuesta compensadora. Es como un termostato fijo en temperatura alta.'},
+  feedbackFail:{title:'⚠ Incorrecto',text:'Los barorreceptores no se destruyen por edad. El problema es la adaptación: se recalibran hacia la PA alta como nuevo "normal", dejando de generar la respuesta compensadora que debería proteger a Rosa.'},
+  onCorrect:()=>{ updateStability(+8); updatePA(-4); },
+  onFail:()=>{ updateStability(-3); },
+},
+{
+  id:'a21',phase:4,type:'nurse',typeLabel:'👩‍⚕️ INTEGRACIÓN — RENAL',
+  title:'¿Cómo respondió el riñón de Rosa durante años?',
+  preview:'"¿El riñón no eliminó el exceso de sodio?"',
+  timed:false,
+  narrative:`Dr. Vega: <strong>"¿Cómo procesó el riñón de Rosa el exceso de sodio durante años? ¿Lo eliminó bien o hubo un problema?"</strong>`,
+  question:'¿Cómo respondió el riñón de Rosa al exceso crónico de sodio?',
+  options:[
+    {text:'El riñón eliminó correctamente todo el exceso de sodio durante años; el problema apareció solo recientemente cuando la dieta de Rosa empeoró de forma drástica y aguda.', correct:false},
+    {text:'El riñón de Rosa está dañado por una enfermedad renal preexistente que es la verdadera causa de la hipertensión; la dieta solo agravó ese daño subyacente ya establecido.', correct:false},
+    {text:'El riñón no participa en la regulación del sodio plasmático; esa función es exclusiva del intestino delgado, que absorbe o excreta sodio según las necesidades del organismo.', correct:false},
+    {text:'El riñón intentó aumentar la excreción de sodio, pero el eje RAA crónicamente activado generó más aldosterona indicándole retener Na⁺ y agua, cerrando un círculo que ya no pudo romper.', correct:true}, // D
+  ],
+  feedbackOk:{title:'✅ Papel renal comprendido',text:'El riñón intentó compensar (natriuresis por presión), pero el eje RAA activado genera aldosterona que anula esa compensación. Resultado: el riñón termina siendo víctima y perpetuador a la vez de la hipertensión.'},
+  feedbackFail:{title:'⚠ Incorrecto',text:'El riñón es central en la regulación del Na⁺. Pero la aldosterona del eje RAA indica "retener Na⁺", anulando la compensación renal. La creatinina levemente elevada de Rosa ya muestra daño silencioso.'},
+  onCorrect:()=>{ updateStability(+10); updatePA(-7); },
+  onFail:()=>{ updateStability(-4); },
+},
+{
+  id:'a22',phase:4,type:'lab',typeLabel:'🧪 INTEGRACIÓN — PA = GC × RP',
+  title:'La fórmula completa de la presión de Rosa',
+  preview:'¿Cuántos factores de PA = GC × RP están alterados en Rosa?',
+  timed:false,
+  narrative:`Dr. Vega: <strong>"Si PA = GC × RP, ¿cuántos de esos factores están alterados en Rosa y por qué?"</strong>`,
+  question:'¿Cuál describe mejor el caso de Rosa con la fórmula PA = GC × RP?',
+  options:[
+    {text:'Solo la RP está alterada en Rosa; el GC es normal porque su FC no supera 100 lpm en este momento y el volumen sistólico está dentro del rango esperado para su edad.', correct:false},
+    {text:'Ambos factores están alterados: GC elevado por volemia aumentada (sodio) y FC alta (estrés + cafeína); RP elevada por rigidez arterial y vasoconstricción del eje RAA.', correct:true}, // B
+    {text:'Ningún factor está significativamente alterado; la PA de Rosa está alta solo por tensión emocional del momento y se normalizará sola cuando se tranquilice en el box.', correct:false},
+    {text:'Solo el GC está alterado por el estrés y la cafeína; la RP de Rosa es completamente normal porque no tiene aterosclerosis confirmada por ningún examen de imágenes.', correct:false},
+  ],
+  feedbackOk:{title:'✅ Integración perfecta',text:'PA = <strong>GC ↑</strong> (volemia por Na⁺ + FC alta por estrés/cafeína) × <strong>RP ↑</strong> (rigidez + eje RAA + aterosclerosis). Los dos factores multiplicados explican la crisis. Es la hipertensión esencial en su expresión más completa.'},
+  feedbackFail:{title:'⚠ Incompleto',text:'En Rosa, ambos factores están elevados: GC ↑ por volemia + FC alta, y RP ↑ por rigidez arterial + vasoconstricción del eje RAA. PA = GC × RP: si ambos suben, la PA se dispara.'},
+  onCorrect:()=>{ updateStability(+12); updatePA(-8); updateVitals({fc:79}); },
+  onFail:()=>{ updateStability(-4); },
+},
+{
+  id:'a25',phase:4,type:'nurse',typeLabel:'👩‍⚕️ CIERRE — MINUTA SALUDABLE',
+  title:'¿Qué le recomendarías comer a Rosa mañana?',
+  preview:'Dietista pide orientación antes del alta de Rosa...',
+  timed:false,
+  narrative:`La dietista del servicio te consulta: <strong>"¿Qué alimentos le recomendarías a Rosa para mañana? Considera que tiene presupuesto limitado y no sabe cocinar sin sal."</strong>`,
+  question:'¿Qué orientación nutricional es más correcta, realista y consistente con la fisiología del caso?',
+  options:[
+    {text:'Recomendar dieta completamente libre de sodio desde mañana; cualquier cantidad de sodio, por mínima que sea, reiniciará el mecanismo hipertensivo y anulará el tratamiento.', correct:false},
+    {text:'Decirle que puede comer igual pero que tome más agua para "diluir" el sodio; la hidratación abundante compensa el exceso de sal en personas con presión alta.', correct:false},
+    {text:'Reducir sodio a menos de 5g/día incorporando alimentos reales accesibles: arroz, legumbres, huevo, avena, plátano, naranja; evitando procesados y aumentando K⁺ con fruta y verdura.', correct:true}, // C
+    {text:'No darle ninguna orientación nutricional porque los cambios de dieta no tienen efecto significativo en la presión arterial y el tratamiento farmacológico es suficiente por sí solo.', correct:false},
+  ],
+  feedbackOk:{title:'✅ Orientación correcta',text:'Reducción de Na⁺ + aumento de K⁺ es la dupla más efectiva y accesible. Plátano, naranja, legumbres y verduras son fuentes de K⁺ baratas y disponibles en Chile. Los alimentos reales reemplazan a los procesados sin elevar el costo.'},
+  feedbackFail:{title:'⚠ Orientación incorrecta',text:'No se puede eliminar completamente el sodio, pero sí reducirlo a menos de 5g/día con alimentos reales. La dieta es parte del tratamiento: sin ella, el fármaco no puede actuar solo eficazmente.'},
+  onCorrect:()=>{ updateStability(+8); updatePA(-4); },
+  onFail:()=>{ updateStability(-3); },
+},
+{
+  id:'a26',phase:4,type:'lab',typeLabel:'🧪 SÍNTESIS — CASO COMPLETO',
+  title:'Síntesis final: conecta todos los mecanismos',
+  preview:'El adjunto pide la síntesis fisiopatológica final del caso...',
+  timed:false,
+  narrative:`El Dr. Vega: <strong>"Residente, dame la síntesis fisiopatológica completa del caso de Rosa en tres frases. ¿Por qué llegó a la crisis hoy?"</strong>`,
+  question:'¿Cuál de las siguientes síntesis integra mejor todos los mecanismos del caso de Rosa?',
+  options:[
+    {text:'La crisis es fundamentalmente genética: Rosa heredó presión alta de su madre y su padre; la dieta y el estrés son factores secundarios que no cambian el curso inevitable de la enfermedad.', correct:false},
+    {text:'La causa única es el estrés laboral agudo de los últimos días; el sodio y la aterosclerosis son hallazgos secundarios que no tienen relación causal directa con la crisis actual.', correct:false},
+    {text:'Años de sodio elevado aumentaron la volemia y activaron el eje RAA; la rigidez arterial por aterosclerosis elevó la RP; el estrés y la cafeína aumentaron el GC: PA = GC ↑ × RP ↑ → crisis.', correct:true}, // C
+    {text:'La crisis fue causada por el potasio bajo exclusivamente; el sodio y la aterosclerosis son factores de riesgo pero no tienen mecanismo fisiológico directo con la presión arterial.', correct:false},
+  ],
+  feedbackOk:{title:'✅ Síntesis perfecta',text:'Exacto. Es una tormenta perfecta: sodio → volemia ↑ + eje RAA → RP ↑ (aterosclerosis) → GC ↑ (estrés + cafeína) → PA = GC ↑ × RP ↑ → crisis hipertensiva. Múltiples mecanismos, un solo resultado.'},
+  feedbackFail:{title:'⚠ Síntesis incompleta',text:'El caso de Rosa es multicausal: sodio → volemia ↑, eje RAA → RP ↑, aterosclerosis → rigidez arterial, estrés/cafeína → GC ↑. Todos los factores convergen en la fórmula PA = GC × RP.'},
+  onCorrect:()=>{ updateStability(+10); updatePA(-5); },
+  onFail:()=>{ updateStability(-4); },
+},
+];
+
+// ════════════════════════════════════════
+//  DATA: SURPRISE EVENTS (10)
+// ════════════════════════════════════════
+const SURPRISES = [
+  {id:'s0',trigger:'phase2',icon:'💥',title:'¡Nuevo síntoma detectado!',text:'El monitor registra escotomas más frecuentes y un episodio de confusión transitoria de 15 segundos. Esto sugiere compromiso cerebrovascular. La presión debe bajar YA.',effect:()=>{updateStability(-8);updatePA(+7);}},
+  {id:'s1',trigger:'phase3',icon:'📋',title:'¡Antecedente oculto!',text:'La hija revela que hace 6 meses otro centro le dijo a Rosa que "tenía la presión un poco alta" pero no le explicaron qué hacer. Nunca fue a control. Hipertensión crónica no tratada confirmada.',effect:()=>{updateStability(-4);}},
+  {id:'s2',trigger:'phase4',icon:'🚨',title:'¡Rosa intenta levantarse!',text:'Rosa intenta salir de la camilla a buscar a su nieto. La PA sube a 188/112. El movimiento brusco y la angustia desestabilizaron el cuadro clínico.',effect:()=>{updateStability(-6);updatePA(+8);}},
+  {id:'s3',trigger:'alerts4',icon:'🩸',title:'¡Microalbuminuria positiva!',text:'Resultado de laboratorio urgente: microalbuminuria positiva en muestra de orina. Daño renal silencioso por hipertensión crónica confirmado. Los riñones de Rosa ya están pagando el precio.',effect:()=>{updateStability(-5);updatePA(+3);}},
+  {id:'s4',trigger:'alerts7',icon:'👁️',title:'¡Retinopatía hipertensiva Grado II!',text:'Fondo de ojo urgente: retinopatía hipertensiva grado II. Arteriolas engrosadas, cruce AV patológico. El daño vascular retinal lleva meses instalándose silenciosamente.',effect:()=>{updateStability(-7);}},
+  {id:'s5',trigger:'alerts2',icon:'📱',title:'¡Llamada del esposo!',text:'El esposo llama en pánico: Rosa ha tenido cefaleas fuertes varias veces al mes durante el último año pero nunca fueron al médico "por no faltar al trabajo". La cronicidad del cuadro queda confirmada.',effect:()=>{updateStability(-3);}},
+  {id:'s6',trigger:'phase2b',icon:'⚡',title:'¡Extrasístoles en el monitor!',text:'El monitor detecta 3 extrasístoles ventriculares en 30 segundos. Relacionadas con el desequilibrio electrolítico (K⁺ 3.1 mEq/L). El potasio bajo puede generar inestabilidad eléctrica cardíaca.',effect:()=>{updateStability(-9);updateVitals({fc:97});}},
+  {id:'s7',trigger:'alerts10',icon:'🏥',title:'¡Segundo caso de hipertensión en triage!',text:'Triage reporta otro paciente con crisis hipertensiva. El adjunto confirma: "El box 3 tiene que resolver el caso de Rosa YA. No podemos copar urgencias." La presión sobre el equipo aumenta.',effect:()=>{updateStability(-2);}},
+  {id:'s8',trigger:'phase3b',icon:'💊',title:'¡Rosa rechaza el medicamento!',text:'"No quiero pastillas para siempre. No soy vieja." La enfermera te llama para que la convenzas. La ansiedad hace subir levemente la PA de nuevo.',effect:()=>{updateStability(-5);updatePA(+4);}},
+  {id:'s9',trigger:'alerts12',icon:'🧬',title:'¡Microinfartos lacunares confirmados!',text:'Neurología informa resonancia cerebral urgente: microinfartos lacunares antiguos en sustancia blanca. Rosa tuvo episodios isquémicos cerebrales silenciosos. El daño cerebrovascular crónico queda demostrado.',effect:()=>{updateStability(-8);updatePA(+5);}},
+];
+
+// ════════════════════════════════════════
+//  PANTRY DATA
+// ════════════════════════════════════════
+const PANTRY_ITEMS = [
+  {name:'Jamón de cerdo (100g)',sodium:1300,seals:1},
+  {name:'Queso laminado (40g)',sodium:680,seals:1},
+  {name:'Ramen instantáneo (1 sobre)',sodium:1850,seals:1},
+  {name:'Pan de molde blanco (2 taj)',sodium:440,seals:0},
+  {name:'Ketchup (2 cdas)',sodium:350,seals:0},
+  {name:'Papas fritas snack (30g)',sodium:380,seals:1},
+  {name:'Sopa sobre de verdura',sodium:980,seals:1},
+  {name:'Cecina de pavo (80g)',sodium:900,seals:1},
+];
+
+// ════════════════════════════════════════
+//  HELPS
+// ════════════════════════════════════════
+const HELPS = [
+  {
+    id:'adjunto',icon:'👨‍⚕️',name:'Consulta al Adjunto',desc:'El Dr. Vega te deja una pista conceptual sobre la alerta activa.',maxUses:1,
+    fn:()=>{
+      const hints = {
+        a1:'GC × RP. ¿Puede el reposo cambiar alguno de esos dos factores en minutos cuando ambos llevan años elevados?',
+        a2:'Na⁺ alto → osmolaridad ↑ → ADH → retención H₂O → volemia ↑ → PA ↑. El K⁺ es el antagonista natural del Na⁺.',
+        a3:'El sodio crónico actúa sobre osmolaridad, volemia y eje RAA en cualquier persona, no solo en quienes ya tienen diagnóstico.',
+        a4:'RAA: riñón → renina → angiotensina I → ECA → angiotensina II → aldosterona (retiene Na⁺, excreta K⁺).',
+        a5:'El endotelio reviste todos los vasos. ¿Qué pasa en los vasos finos de la retina cuando reciben presión sostenida?',
+        a7:'Suma los mg de sodio. OMS: menos de 2000 mg/día (5g de sal). ¿Cuántas veces supera Rosa ese límite?',
+        a8:'La homeostasis no es estática. ¿Puede un sistema compensador ser recalibrado por un estímulo crónico sostenido?',
+        a17:'La PA alta "lija" el endotelio. ¿Qué ocurre cuando una grasa encuentra una micro-lesión en la pared del vaso?',
+        a18:'Na⁺ ↑ → osmorreceptores hipotalámicos → ADH → riñón retiene agua. Sigue la cadena paso a paso.',
+        a22:'PA = GC × RP. ¿Cuántos factores están elevados en Rosa? ¿Por qué mecanismo cada uno?',
+      };
+      const cur = getCurrentAlertId();
+      openHintModal(hints[cur] || 'El Dr. Vega no tiene pista específica para esta alerta. Revisa el expediente.');
+    }
+  },
+  {
+    id:'pista',icon:'🔬',name:'Revisar Pista Clínica',desc:'Accede a un concepto biológico clave del caso.',maxUses:2,
+    fn:()=>{
+      const pistas=[
+        'PA = GC × RP. El GC depende de volemia y FC. La RP depende de la rigidez y diámetro de los vasos sanguíneos.',
+        'Eje RAA: riñón libera renina → angiotensina I → ECA → angiotensina II (vasoconstrictor) → aldosterona (retiene Na⁺, excreta K⁺).',
+        'El potasio favorece la natriuresis y la vasodilatación. Actúa como antagonista del sodio. K⁺ bajo = más retención Na⁺ + más vasoconstricción.',
+        'Los barorreceptores se adaptan: si la PA se mantiene alta durante años, el "set point" sube y el sistema deja de compensar adecuadamente.',
+        'El endotelio es la capa interna de los vasos. Cuando se daña por la presión crónica, las LDL se depositan en esas micro-lesiones, iniciando la aterosclerosis.',
+      ];
+      openHintModal(pistas[Math.floor(Math.random()*pistas.length)]);
+    }
+  },
+  {
+    id:'examen',icon:'📊',name:'Segundo Examen',desc:'Solicita un examen complementario adicional con información oculta.',maxUses:1,
+    fn:()=>{
+      openHintModal(`<strong style="color:var(--glow4)">Resultado: Ecografía Renal de Urgencia</strong><br><br>
+      Riñones con tamaño conservado. Índice de resistividad intrarenal: <span style="color:var(--glow2)">ELEVADO</span> — consistente con daño vascular crónico incipiente.<br><br>
+      Arteria renal sin estenosis significativa.<br><br>
+      <em style="color:var(--muted);font-size:12px">Los riñones de Rosa muestran daño silencioso secundario a años de hipertensión no controlada. Aún reversible si se interviene ahora.</em>`);
+      updateStability(+3);
+    }
+  },
+];
+
+// ════════════════════════════════════════
+//  ENTRY SEQUENCE
+// ════════════════════════════════════════
+let currentAlertIdOpen = null;
+function getCurrentAlertId(){ return currentAlertIdOpen; }
+
+function beginLuminaSequence(){
+  showScreen('s-loading');
+  const bar=document.getElementById('loading-bar');
+  const status=document.getElementById('loading-status');
+  const steps=[...document.querySelectorAll('#loading-steps .loading-step')];
+  const labels=['Validando identidad del residente.','Cargando historial de urgencias.','Enlazando monitor vital — box 3.','Activando protocolo de emergencia.','Caso crítico detectado — prioridad 1.'];
+  let idx=0;
+  bar.style.width='0%';
+  steps.forEach(s=>{s.classList.remove('active','done');s.textContent=s.textContent.replace('[✓]','[ ]');});
+  const run=()=>{
+    if(idx>0){steps[idx-1].classList.remove('active');steps[idx-1].classList.add('done');steps[idx-1].textContent=steps[idx-1].textContent.replace('[ ]','[✓]');}
+    if(idx<steps.length){steps[idx].classList.add('active');status.textContent=labels[idx];bar.style.width=((idx+1)/steps.length*100)+'%';idx++;setTimeout(run,600);}
+    else{setTimeout(()=>{showScreen('s-checkin');document.getElementById('residentNameEntry')?.focus();},400);}
+  };
+  setTimeout(run,200);
+}
+
+function goToBriefing(){
+  const input=document.getElementById('residentNameEntry');
+  const name=input?input.value.trim():'';
+  if(!name) return;
+  S.name=name.toUpperCase();
+  document.getElementById('hud-name').textContent=S.name;
+  document.getElementById('inf-resident').textContent=S.name;
+  showScreen('s-intro');
+}
+
+function launchCase(){
+  if(!S.name) return;
+  // Try to restore save
+  const hasSave=loadGame();
+  if(hasSave&&S.alertsResolved>0){
+    document.getElementById('hud-name').textContent=S.name;
+    document.getElementById('inf-resident').textContent=S.name;
+    showScreen('s-game');
+    updateStabilityDisplay();
+    updatePA(0);updateVitals({});
+    renderStress();
+    initInvestigation();
+    initHelps();
+    restoreAlertsFromSave();
+    toast('💾 Progreso restaurado automáticamente');
+    return;
+  }
+  S.startTime=Date.now();
+  showScreen('s-game');
+  renderStress();
+  initAlerts();
+  initInvestigation();
+  initHelps();
+}
+
+// ════════════════════════════════════════
+//  STRESS METER (hidden lives indicator)
+// ════════════════════════════════════════
+function renderStress(){
+  const fill=document.getElementById('stress-fill');
+  if(!fill) return;
+  const pct=Math.min(100,S.stressLevel*33);
+  const color=S.stressLevel===0?'var(--glow3)':S.stressLevel===1?'var(--glow4)':'var(--glow2)';
+  fill.style.width=pct+'%';
+  fill.style.background=color;
+}
+
+function addStress(){
+  S.stressLevel++;
+  S.errors++;
+  renderStress();
+  const flash=document.getElementById('wrong-flash');
+  flash.style.display='block';
+  setTimeout(()=>{flash.style.display='none';},700);
+  if(S.stressLevel>=3){
+    setTimeout(()=>triggerDeath('Las decisiones clínicas incorrectas acumuladas desestabilizaron el cuadro de Rosa. La crisis hipertensiva progresó sin control.'),1200);
+  } else {
+    const msgs=['⚠ Error clínico — La presión de Rosa aumenta','⚠ Segundo error — Rosa se deteriora. Toma mejores decisiones.'];
+    toast(msgs[S.stressLevel-1]||'⚠ Error clínico');
+  }
+}
+
+function triggerDeath(cause){
+  document.getElementById('death-cause-text').textContent=cause||'Las decisiones clínicas incorrectas desestabilizaron el cuadro de Rosa.';
+  document.getElementById('death-alerts').textContent=S.alertsResolved+'/'+ALERTS.filter(a=>!a.instakill).length;
+  document.getElementById('death-errors').textContent=S.errors;
+  closeModal();
+  clearSave();
+  showScreen('s-death');
+}
+
+// ════════════════════════════════════════
+//  ALERTS ENGINE WITH TIMED INJECTION
+// ════════════════════════════════════════
+let alertTimerInterval=null;
+let phaseTimers=[];
+
+function stripHTML(s=''){ return s.replace(/<[^>]*>/g,''); }
+function wordCount(s=''){ return stripHTML(s).trim().split(/\s+/).filter(Boolean).length; }
+function shuffleArray(arr){
+  const c=[...arr];
+  for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]];}
+  return c;
+}
+function balanceOptions(options){
+  const fillers=['en este caso clínico.','según los datos del caso.','en este contexto fisiopatológico.','durante esta crisis aguda.','para este cuadro clínico.'];
+  const counts=options.map(o=>wordCount(o.text));
+  const target=Math.max(...counts);
+  return options.map((o,i)=>{
+    let txt=o.text.trim(); let c=wordCount(txt); let f=0;
+    while(target-c>3&&f<fillers.length){txt=txt.replace(/\.$/,'')+' '+fillers[(i+f)%fillers.length];c=wordCount(txt);f++;}
+    return {...o,text:txt};
+  });
+}
+function getPreparedOptions(alertId){
+  if(S.optionOrder[alertId]) return S.optionOrder[alertId];
+  const data=ALERTS.find(a=>a.id===alertId);
+  if(!data||!data.options) return [];
+  const prepared=shuffleArray(balanceOptions(data.options));
+  S.optionOrder[alertId]=prepared;
+  return prepared;
+}
+
+function initAlerts(){
+  const inbox=document.getElementById('alert-inbox');
+  inbox.innerHTML='';
+  S.alertsResolved=0;S.totalCorrect=0;S.optionOrder={};
+  S.phasesUnlocked={1:false,2:false,3:false,4:false};
+  S.surpriseFired={};S.resolvedIds=[];
+  phaseTimers.forEach(t=>clearTimeout(t));phaseTimers=[];
+  // Phase 1: stagger each alert 700ms apart
+  const p1=ALERTS.filter(a=>a.phase===1);
+  p1.forEach((a,i)=>{ const t=setTimeout(()=>addAlertToInbox(a),i*700); phaseTimers.push(t); });
+  S.phasesUnlocked[1]=true; setPhase(1);
+  // Phase 2: after 22s
+  const t2=setTimeout(()=>{ if(!S.phasesUnlocked[2]) unlockPhaseAlertsTimedInject(2); },22000);
+  phaseTimers.push(t2);
+  // Phase 3: after 55s
+  const t3=setTimeout(()=>{ if(!S.phasesUnlocked[3]) unlockPhaseAlertsTimedInject(3); },55000);
+  phaseTimers.push(t3);
+  // Phase 4: after 100s
+  const t4=setTimeout(()=>{ if(!S.phasesUnlocked[4]) unlockPhaseAlertsTimedInject(4); },100000);
+  phaseTimers.push(t4);
+  // Surprise at 20s
+  const ts=setTimeout(()=>maybeFire('s5'),20000);
+  phaseTimers.push(ts);
+}
+
+function unlockPhaseAlertsTimedInject(phase){
+  if(S.phasesUnlocked[phase]) return;
+  S.phasesUnlocked[phase]=true;
+  setPhase(phase);
+  toast({2:'🟠 FASE 2 — Tensión clínica en aumento.',3:'🔴 FASE 3 — Análisis profundo. Decisiones críticas.',4:'🟢 FASE 4 — Cierre clínico. Estabilización progresiva.'}[phase]||'');
+  const phaseAlerts=ALERTS.filter(a=>a.phase===phase);
+  phaseAlerts.forEach((a,i)=>{const t=setTimeout(()=>addAlertToInbox(a),i*600);phaseTimers.push(t);});
+}
+
+function restoreAlertsFromSave(){
+  // Re-inject all alerts for unlocked phases
+  for(let phase=1;phase<=4;phase++){
+    if(S.phasesUnlocked[phase]){
+      setPhase(phase);
+      ALERTS.filter(a=>a.phase===phase).forEach(a=>addAlertToInbox(a,true));
+    }
+  }
+  // Mark resolved
+  S.resolvedIds.forEach(id=>{
+    const el=document.getElementById('alert-'+id);
+    if(el){ el.classList.remove('unread','nurse-blink'); el.classList.add('resolved');
+      const badge=el.querySelector('.alert-badge');
+      if(badge){badge.className='alert-badge badge-ok';badge.textContent='✓ OK';badge.style.display='';}
+    }
+  });
+  updateAlertBadge();
+  checkInformeUnlock();
+}
+
+function checkPhaseProgression(){
+  const r=S.totalCorrect;
+  if(r>=4&&!S.phasesUnlocked[2]) unlockPhaseAlertsTimedInject(2);
+  if(r>=8&&!S.phasesUnlocked[3]) unlockPhaseAlertsTimedInject(3);
+  if(r>=14&&!S.phasesUnlocked[4]) unlockPhaseAlertsTimedInject(4);
+  if(r===2) setTimeout(()=>maybeFire('alerts2'),500);
+  if(r===4) setTimeout(()=>maybeFire('alerts4'),500);
+  if(r===5) setTimeout(()=>{maybeFire('phase2');maybeFire('phase2b');},500);
+  if(r===7) setTimeout(()=>maybeFire('alerts7'),500);
+  if(r===9) setTimeout(()=>maybeFire('phase3b'),500);
+  if(r===10) setTimeout(()=>maybeFire('alerts10'),500);
+  if(r===12) setTimeout(()=>maybeFire('alerts12'),500);
+  if(r>=13&&!S.surpriseFired['phase3']) setTimeout(()=>maybeFire('phase3'),500);
+  if(r>=17&&!S.surpriseFired['phase4']) setTimeout(()=>maybeFire('phase4'),500);
+  checkInformeUnlock();
+}
+
+function checkInformeUnlock(){
+  const total=ALERTS.filter(a=>!a.instakill&&!a.isText).length;
+  if(S.totalCorrect>=total&&!S.canGoInforme){
+    S.canGoInforme=true;
+    document.getElementById('informe-btn-wrap').style.display='';
+    toast('🎉 ¡Todas las preguntas respondidas correctamente! — Informe de Alta habilitado');
+  }
+}
+
+function maybeFire(id){
+  if(S.surpriseFired[id]) return;
+  const s=SURPRISES.find(s=>s.id===id)||SURPRISES.find(s=>s.trigger===id);
+  if(!s) return;
+  S.surpriseFired[id]=true;
+  setTimeout(()=>fireSurprise(s),600);
+}
+
+function fireSurprise(surp){
+  document.getElementById('surp-icon').textContent=surp.icon;
+  document.getElementById('surp-title').textContent=surp.title;
+  document.getElementById('surp-text').textContent=surp.text;
+  document.getElementById('surprise-overlay').classList.add('show');
+  if(surp.effect) surp.effect();
+}
+function closeSurprise(){ document.getElementById('surprise-overlay').classList.remove('show'); }
+
+function addAlertToInbox(alertData, skipPopup=false){
+  if(document.getElementById('alert-'+alertData.id)) return;
+  const inbox=document.getElementById('alert-inbox');
+  const el=document.createElement('div');
+  const isNurse=alertData.type==='nurse';
+  const isInstakill=alertData.instakill;
+  el.className='alert-item unread'+(isNurse?' nurse-blink':'')+(isInstakill?' instakill':'');
+  el.id='alert-'+alertData.id;
+  el.innerHTML=`
+    <div class="alert-type ${alertData.type}">${alertData.typeLabel}</div>
+    <div class="alert-title">${isInstakill?'⚡ ':''}"${alertData.title}"</div>
+    <div class="alert-preview">${alertData.preview}</div>
+    <span class="alert-badge badge-new">NUEVO</span>
+  `;
+  el.addEventListener('click',()=>openAlert(alertData.id));
+  inbox.appendChild(el);
+  updateAlertBadge();
+  // Flash tab
+  const tabBtn=document.querySelector('.tab-btn:nth-child(2)');
+  if(tabBtn){tabBtn.style.color='var(--glow2)';setTimeout(()=>tabBtn.style.color='',1500);}
+  // Show emergent popup
+  if(!skipPopup) showAlertPopup(alertData);
+}
+
+// ════════════════════════════════════════
+//  EMERGENT POPUP NOTIFICATION
+// ════════════════════════════════════════
+let popupTimeout=null;
+function showAlertPopup(alertData){
+  if(popupTimeout) clearTimeout(popupTimeout);
+  const popup=document.getElementById('alert-popup');
+  const typeEl=document.getElementById('popup-type');
+  const titleEl=document.getElementById('popup-title');
+  const subEl=document.getElementById('popup-sub');
+  typeEl.textContent=alertData.typeLabel;
+  titleEl.textContent=alertData.title;
+  subEl.textContent=alertData.preview;
+  popup.className='alert-popup '+alertData.type+(alertData.instakill?' critical':'');
+  popup.classList.add('show');
+  popupTimeout=setTimeout(()=>popup.classList.remove('show'),5000);
+}
+function goToAlerts(){
+  document.getElementById('alert-popup').classList.remove('show');
+  switchTab('alertas',document.querySelector('.tab-btn:nth-child(2)'));
+}
+
+function updateAlertBadge(){
+  const unread=document.querySelectorAll('.alert-item.unread').length;
+  const badge=document.getElementById('alert-badge');
+  if(badge){badge.textContent=unread;badge.style.display=unread>0?'':'none';}
+}
+
+// ════════════════════════════════════════
+//  OPEN ALERT / SUBMIT
+// ════════════════════════════════════════
+function openAlert(id){
+  const a=ALERTS.find(a=>a.id===id);
+  if(!a) return;
+  currentAlertIdOpen=id;
+  const el=document.getElementById('alert-'+id);
+  if(el){el.classList.remove('unread','nurse-blink');const b=el.querySelector('.alert-badge');if(b)b.style.display='none';}
+  updateAlertBadge();
+  const opts=a.options?getPreparedOptions(id):[];
+  const letters=['A','B','C','D'];
+  let dataHtml='';
+  if(a.dataHighlight){
+    dataHtml=`<div class="data-highlight">${a.dataHighlight.map(d=>`<div class="dh-row"><div class="dh-key">${d.key} <span style="color:var(--muted);font-size:9px">${d.note||''}</span></div><div class="dh-val ${d.alert?'red':''}">${d.val}</div></div>`).join('')}</div>`;
+  }
+  if(a.isPantryAlert){
+    const totalNa=PANTRY_ITEMS.reduce((s,p)=>s+p.sodium,0);
+    const totalSalt=(totalNa/400).toFixed(1);
+    dataHtml=PANTRY_ITEMS.map(p=>`<div class="pantry-item"><span class="pantry-name">${p.name}${p.seals?' <span class="tag tag-red">⬛ SELLO</span>':''}</span><span class="pantry-sodium">${p.sodium} mg</span></div>`).join('')+
+      `<div class="salt-calc-box"><div class="salt-label">TOTAL SODIO EST. / DÍA</div><div class="salt-total">${totalNa} mg</div><div class="salt-vs">Equivale a <strong style="color:var(--glow2)">${totalSalt}g de sal</strong> · OMS: <span>máx 5g</span></div></div>`;
+  }
+  let optHtml='';
+  if(a.isText){
+    const resolved=S.resolvedIds.includes(id);
+    optHtml=`<textarea class="text-area-q" id="text-ans-${id}" placeholder="${a.placeholder||''}" ${resolved?'disabled':''}></textarea>
+    ${!resolved?`<button class="btn-submit" onclick="submitTextAnswer('${id}')">REGISTRAR REFLEXIÓN →</button>`:''}
+    <div class="feedback-box ${resolved?'show correct':''}" id="fb-${id}"><div class="feedback-title">Reflexión registrada</div><div class="feedback-text">${a.feedbackText||''}</div></div>`;
+  } else if(opts.length){
+    const resolved=S.resolvedIds.includes(id);
+    optHtml=`<div class="question-prompt">${a.question}</div><div class="options-list">${opts.map((o,i)=>`<button class="opt-btn${resolved?(o.correct?' correct':''):''}" id="opt-${id}-${i}" onclick="${resolved?'':''}" ${resolved?'disabled':''}><span class="opt-letter">${letters[i]}</span><span>${o.text}</span></button>`).join('')}</div>
+    ${resolved?`<div class="feedback-box show correct" id="fb-${id}"><div class="feedback-title">✅ Respondido correctamente</div><div class="feedback-text">${a.feedbackOk.text}</div></div>`:`<div class="feedback-box" id="fb-${id}"></div>`}`;
+    if(!resolved) optHtml=optHtml.replace(/onclick=""/g,`onclick="event.preventDefault()"`);
+    // Re-inject correct click if not resolved
+    if(!resolved){
+      optHtml=`<div class="question-prompt">${a.question}</div><div class="options-list">${opts.map((o,i)=>`<button class="opt-btn" id="opt-${id}-${i}" onclick="submitAnswer('${id}',${i})"><span class="opt-letter">${letters[i]}</span><span>${o.text}</span></button>`).join('')}</div><div class="feedback-box" id="fb-${id}"></div>`;
+    }
+  }
+  let timerHtml='';
+  if(a.timed&&a.timeLimit&&!S.resolvedIds.includes(id)){
+    timerHtml=`<div class="modal-timer">⏱ TIEMPO:<span class="modal-timer-val" id="timer-val-${id}">${a.timeLimit}</span>s</div>`;
+  }
+  const instakillWarn=a.instakill?`<div style="background:rgba(255,0,0,.15);border:2px solid #ff4040;padding:10px;margin-bottom:14px;font-family:var(--mono);font-size:11px;color:#ff6060;letter-spacing:1px">⚡ ALERTA DE ALTA CRITICIDAD — Un error en esta pregunta puede ser fatal para la paciente.</div>`:'';
+  const typeClass={critical:'mtype-critical',nurse:'mtype-nurse',lab:'mtype-lab'}[a.type]||'mtype-nurse';
+  document.getElementById('modal-inner').innerHTML=`
+    <div class="modal-type ${a.instakill?'mtype-instakill':typeClass}">${a.typeLabel}</div>
+    <div class="modal-title">${a.title}</div>
+    ${timerHtml}${instakillWarn}
+    <div class="modal-narrative">${a.narrative||''}</div>
+    ${dataHtml}${optHtml}
+    <button class="btn-close-modal" onclick="closeModal()">✕ CERRAR ALERTA</button>
+  `;
+  document.getElementById('modal').classList.add('open');
+  if(a.timed&&a.timeLimit&&!S.resolvedIds.includes(id)) startAlertTimer(id,a.timeLimit);
+}
+
+function startAlertTimer(id,seconds){
+  if(alertTimerInterval) clearInterval(alertTimerInterval);
+  let remaining=seconds;
+  const tick=()=>{
+    const el=document.getElementById('timer-val-'+id);
+    if(!el){clearInterval(alertTimerInterval);return;}
+    el.textContent=remaining;
+    el.className='modal-timer-val'+(remaining<=10?' low':'');
+    if(remaining<=0){
+      clearInterval(alertTimerInterval);
+      if(!S.resolvedIds.includes(id)){
+        toast('⏱ Tiempo agotado — Rosa se deteriora');
+        updateStability(-6);updatePA(+4);
+        addStress();
+        markResolved(id,false);
+        closeModal();
+      }
+    }
+    remaining--;
+  };
+  tick();
+  alertTimerInterval=setInterval(tick,1000);
+}
+
+function submitAnswer(alertId,optIdx){
+  if(alertTimerInterval) clearInterval(alertTimerInterval);
+  if(S.resolvedIds.includes(alertId)) return;
+  const opts=getPreparedOptions(alertId);
+  const chosen=opts[optIdx];
+  const a=ALERTS.find(a=>a.id===alertId);
+  if(!chosen||!a) return;
+  const allBtns=document.querySelectorAll(`[id^="opt-${alertId}-"]`);
+  allBtns.forEach(b=>b.disabled=true);
+  const correct=chosen.correct;
+  document.getElementById('opt-'+alertId+'-'+optIdx)?.classList.add(correct?'correct':'incorrect');
+  if(!correct) opts.forEach((o,i)=>{if(o.correct) document.getElementById('opt-'+alertId+'-'+i)?.classList.add('correct');});
+  const fb=document.getElementById('fb-'+alertId);
+  if(fb){
+    fb.className='feedback-box show '+(correct?'correct':'incorrect');
+    fb.innerHTML=`<div class="feedback-title">${correct?a.feedbackOk.title:a.feedbackFail.title}</div><div class="feedback-text">${correct?a.feedbackOk.text:a.feedbackFail.text}</div>`;
+  }
+  if(correct){ a.onCorrect&&a.onCorrect(); markResolved(alertId,true); }
+  else {
+    a.onFail&&a.onFail();
+    if(a.instakill){ triggerDeath(a.feedbackFail.text); return; }
+    addStress();
+    markResolved(alertId,false);
+  }
+  saveGame();
+}
+
+function submitTextAnswer(alertId){
+  const ta=document.getElementById('text-ans-'+alertId);
+  if(!ta||ta.value.trim().length<15){toast('Escribe una reflexión más desarrollada');return;}
+  const fb=document.getElementById('fb-'+alertId);
+  if(fb) fb.className='feedback-box show correct';
+  ta.disabled=true;
+  const btn=document.querySelector(`[onclick="submitTextAnswer('${alertId}')"]`);
+  if(btn) btn.disabled=true;
+  const a=ALERTS.find(a=>a.id===alertId);
+  if(a&&a.onSubmit) a.onSubmit();
+  markResolved(alertId,true);
+  saveGame();
+}
+
+function markResolved(id,correct){
+  const el=document.getElementById('alert-'+id);
+  if(el){
+    el.classList.remove('unread','nurse-blink'); el.classList.add('resolved');
+    const badge=el.querySelector('.alert-badge');
+    if(badge){badge.className='alert-badge badge-ok';badge.textContent=correct?'✓ OK':'✗';badge.style.display='';}
+  }
+  if(correct&&!S.resolvedIds.includes(id)){ S.resolvedIds.push(id); S.alertsResolved++; S.totalCorrect++; }
+  else if(!correct&&!S.resolvedIds.includes(id)){ S.resolvedIds.push(id); S.alertsResolved++; }
+  checkPhaseProgression();
+  if(document.querySelectorAll('.alert-item:not(.resolved)').length===0) document.getElementById('all-done-msg').style.display='block';
+}
+
+function openHintModal(content){
+  document.getElementById('modal-inner').innerHTML=`<div class="modal-type mtype-nurse">💡 PISTA CLÍNICA</div><div class="modal-title">Concepto Clave</div><div class="modal-narrative">${content}</div><button class="btn-close-modal" onclick="closeModal()">✕ CERRAR</button>`;
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal(){
+  if(alertTimerInterval) clearInterval(alertTimerInterval);
+  document.getElementById('modal').classList.remove('open');
+  currentAlertIdOpen=null;
+}
+function closeModalOutside(e){if(e.target===document.getElementById('modal')) closeModal();}
+
+// ════════════════════════════════════════
+//  VITALS
+// ════════════════════════════════════════
+function updateStabilityDisplay(){
+  const fill=document.getElementById('stab-fill');
+  const pct=document.getElementById('stab-pct');
+  if(fill&&pct){
+    fill.style.width=S.stability+'%';
+    const color=S.stability>=70?'#39ff14':S.stability>=45?'#ffcc00':'#ff4b6e';
+    fill.style.background=color;pct.style.color=color;pct.textContent=Math.round(S.stability)+'%';
+  }
+}
+function updateStability(delta){
+  S.stability=Math.min(100,Math.max(5,S.stability+delta));
+  updateStabilityDisplay();
+}
+function updatePA(delta){
+  S.pa=Math.max(130,Math.min(210,S.pa+delta));
+  const el=document.getElementById('v-pa');
+  if(el){el.textContent=S.pa;el.className='vital-val '+(S.pa>=185?'danger':S.pa>=160?'warning':'ok');}
+}
+function updateVitals({fc,na,k}={}){
+  if(fc!==undefined){S.fc=fc;const el=document.getElementById('v-fc');if(el){el.textContent=fc;el.className='vital-val '+(fc>=100?'danger':fc>=90?'warning':'ok');}}
+  if(na!==undefined){S.na=na;const el=document.getElementById('v-na');if(el){el.textContent=na;el.className='vital-val '+(na>145?'warning':'ok');}}
+  if(k!==undefined){S.k=k;const el=document.getElementById('v-k');if(el){el.textContent=k;el.className='vital-val '+(k<3.5?'warning':'ok');}}
+}
+function showLabsInExpediente(){
+  const section=document.getElementById('labs-section');
+  const grid=document.getElementById('labs-grid');
+  if(section&&grid){
+    section.style.display='';
+    grid.innerHTML=`<div class="data-cell"><div class="dc-label">Na⁺</div><div class="dc-val alert">${S.na||148} mEq/L</div></div>
+      <div class="data-cell"><div class="dc-label">K⁺</div><div class="dc-val alert">${S.k||3.1} mEq/L</div></div>
+      <div class="data-cell"><div class="dc-label">Creatinina</div><div class="dc-val" style="color:var(--glow5)">1.2 mg/dL</div></div>
+      <div class="data-cell"><div class="dc-label">Glucosa</div><div class="dc-val">105 mg/dL</div></div>`;
+  }
+}
+
+// ════════════════════════════════════════
+//  PHASES
+// ════════════════════════════════════════
+function setPhase(n){
+  S.phase=n;
+  const el=document.getElementById('hud-phase');
+  if(el) el.textContent='FASE '+n;
+  const labels={
+    1:'🟡 FASE 1 — EVALUACIÓN INICIAL: Revisa el expediente y responde las alertas. Investiga el contexto de Rosa.',
+    2:'🟠 FASE 2 — TENSIÓN CLÍNICA: Los resultados revelan el mecanismo de fondo.',
+    3:'🔴 FASE 3 — ANÁLISIS PROFUNDO: Conecta la biología con el contexto social.',
+    4:'🟢 FASE 4 — CIERRE CLÍNICO: Estabilización progresiva. Prepara el informe de alta.',
+  };
+  const notice=document.getElementById('phase-notice');
+  if(notice&&labels[n]) notice.innerHTML=labels[n];
+}
+
+// ════════════════════════════════════════
+//  INVESTIGATION
+// ════════════════════════════════════════
+function initInvestigation(){
+  const grid=document.getElementById('invest-grid');
+  grid.innerHTML=INVEST_AREAS.map(a=>`
+    <div class="invest-btn ${a.locked?'locked-inv':''}" id="ibtn-${a.id}" onclick="openInvestArea('${a.id}')">
+      <div class="invest-icon">${a.icon}</div>
+      <div class="invest-label">${a.label}</div>
+      <div class="invest-status">${a.locked?'🔒 BLOQUEADO':'Disponible'}</div>
+    </div>`).join('');
+}
+function unlockInvestArea(id){
+  const area=INVEST_AREAS.find(a=>a.id===id);
+  if(!area) return;
+  area.locked=false;
+  const btn=document.getElementById('ibtn-'+id);
+  if(btn){btn.classList.remove('locked-inv');btn.querySelector('.invest-status').textContent='Disponible';}
+}
+function openInvestArea(id){
+  const area=INVEST_AREAS.find(a=>a.id===id);
+  if(!area) return;
+  if(area.locked){toast('Esta sección se desbloqueará más adelante.');return;}
+  let content=area.content;
+  if(id==='despensa'){
+    const totalNa=PANTRY_ITEMS.reduce((s,p)=>s+p.sodium,0);
+    const totalSalt=(totalNa/400).toFixed(1);
+    content+=PANTRY_ITEMS.map(p=>`<div class="pantry-item"><span class="pantry-name">${p.name}${p.seals?' <span class="tag tag-red">⬛</span>':''}</span><span class="pantry-sodium">${p.sodium} mg</span></div>`).join('')+
+      `<div class="salt-calc-box"><div class="salt-label">TOTAL SODIO EST. / DÍA</div><div class="salt-total">${totalNa} mg</div><div class="salt-vs">Equivale a <strong style="color:var(--glow2)">${totalSalt}g de sal</strong> · OMS: <span>máx 5g</span></div></div>`;
+  }
+  const btn=document.getElementById('ibtn-'+id);
+  if(btn) btn.classList.add('unlocked');
+  if(!S.investUnlocked.includes(id)){S.investUnlocked.push(id);area.effect&&area.effect();}
+  document.getElementById('modal-inner').innerHTML=`<div class="modal-type" style="background:rgba(57,255,20,.1);color:var(--glow3);border:1px solid rgba(57,255,20,.25)">🔍 INVESTIGACIÓN</div><div class="modal-title">${area.title}</div><div class="modal-narrative">${content}</div><button class="btn-close-modal" onclick="closeModal()">✕ CERRAR</button>`;
+  document.getElementById('modal').classList.add('open');
+}
+
+// ════════════════════════════════════════
+//  HELPS
+// ════════════════════════════════════════
+function initHelps(){
+  document.getElementById('help-section').innerHTML=HELPS.map(h=>`
+    <div class="help-card">
+      <div class="help-icon">${h.icon}</div>
+      <div>
+        <div class="help-name">${h.name}</div>
+        <div class="help-desc">${h.desc}</div>
+        <div class="help-uses" id="help-uses-${h.id}">Usos: ${S.helpUses[h.id]}</div>
+        <button class="btn-use-help" id="help-btn-${h.id}" onclick="useHelp('${h.id}')" ${S.helpUses[h.id]<=0?'disabled':''}>USAR AYUDA</button>
+      </div>
+    </div>`).join('');
+}
+function useHelp(id){
+  if(S.helpUses[id]<=0){toast('Ya usaste todas las instancias de esta ayuda');return;}
+  S.helpUses[id]--;
+  document.getElementById('help-uses-'+id).textContent=`Usos: ${S.helpUses[id]}`;
+  if(S.helpUses[id]===0) document.getElementById('help-btn-'+id).disabled=true;
+  const help=HELPS.find(h=>h.id===id);
+  if(help&&help.fn) help.fn();
+}
+
+// ════════════════════════════════════════
+//  INFORME + FINAL
+// ════════════════════════════════════════
+function goToInforme(){ showScreen('s-informe'); }
+function submitInforme(){
+  const fields=['inf-1','inf-2','inf-3','inf-4','inf-6'];
+  const filled=fields.filter(id=>document.getElementById(id)?.value.trim().length>30);
+  if(filled.length<4){toast('Completa al menos 4 secciones antes de entregar');return;}
+  document.getElementById('fs-stability').textContent=Math.round(S.stability)+'%';
+  document.getElementById('fs-alerts').textContent=S.totalCorrect+'/'+ALERTS.filter(a=>!a.isText).length;
+  document.getElementById('fs-errors').textContent=S.errors;
+  clearSave();
+  showScreen('s-final');
+}
+
+// ════════════════════════════════════════
+//  NAVIGATION + TOAST
+// ════════════════════════════════════════
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function switchTab(name,btnEl){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  if(btnEl) btnEl.classList.add('active');
+  else {const all=[...document.querySelectorAll('.tab-btn')];const match=all.find(b=>b.textContent.toLowerCase().includes(name.substring(0,4)));if(match)match.classList.add('active');}
+}
+let toastTimer=null;
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('visible');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('visible'),3000);
+}
+
+// ════════════════════════════════════════
+//  RESTART
+// ════════════════════════════════════════
+function restartGame(){
+  phaseTimers.forEach(t=>clearTimeout(t));phaseTimers=[];
+  if(alertTimerInterval) clearInterval(alertTimerInterval);
+  Object.assign(S,{
+    name:'',stability:35,pa:190,fc:95,na:null,k:null,
+    phase:1,alertsResolved:0,totalCorrect:0,errors:0,
+    investUnlocked:[],helpUses:{adjunto:1,pista:2,examen:1},
+    surpriseFired:{},phasesUnlocked:{1:false,2:false,3:false,4:false},
+    canGoInforme:false,startTime:null,optionOrder:{},resolvedIds:[],stressLevel:0,
+  });
+  INVEST_AREAS.forEach(a=>{if(a.id==='despensa') a.locked=true;});
+  clearSave();
+  const entry=document.getElementById('residentNameEntry');
+  if(entry) entry.value='';
+  const btn=document.getElementById('btnCheckin');
+  if(btn) btn.disabled=true;
+  document.getElementById('informe-btn-wrap').style.display='none';
+  document.getElementById('alert-inbox').innerHTML='';
+  document.getElementById('all-done-msg').style.display='none';
+  document.getElementById('alert-badge').style.display='none';
+  document.querySelectorAll('.inf-textarea').forEach(t=>t.value='');
+  showScreen('s-cover');
+}
+
+// INIT
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('alert-badge').style.display='none';
+  const entry=document.getElementById('residentNameEntry');
+  const btn=document.getElementById('btnCheckin');
+  if(entry&&btn) entry.addEventListener('input',e=>{btn.disabled=!e.target.value.trim();});
+});
+</script>
+</body>
+</html>
